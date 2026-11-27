@@ -25,6 +25,6 @@ func TestPostgresClusterDatabaseSpecResponseMarshalling(t *testing.T) {
 
 func initPostgresClusterDatabaseSpecResponse() model.PostgresClusterDatabaseSpecResponse {
 	var v model.PostgresClusterDatabaseSpecResponse
-	v.Owner = mpostgres.NewMustPostgresClusterUserRef("projectID", "y", "9vBs7")
+	v.Owner = mpostgres.NewMustPostgresClusterUserRef("projectID", "x", "q")
 	return v
 }

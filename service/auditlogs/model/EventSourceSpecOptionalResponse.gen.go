@@ -16,7 +16,9 @@ import (
 
 // Real OAPI model name: EventSourceSpec
 type EventSourceSpecOptionalResponse struct {
-	Project      optional.Optional[rm.ProjectRef]       `json:"project,omitempty" yaml:"project,omitempty"`
+	// Источник событий: проект
+	Project optional.Optional[rm.ProjectRef] `json:"project,omitempty" yaml:"project,omitempty"`
+	// Источник событий: организация
 	Organization optional.Optional[org.OrganizationRef] `json:"organization,omitempty" yaml:"organization,omitempty"`
 }
 

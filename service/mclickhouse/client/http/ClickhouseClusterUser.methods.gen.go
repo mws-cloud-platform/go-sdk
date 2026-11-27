@@ -197,6 +197,9 @@ func (c *ClickhouseClusterUser) updateClickhouseClusterUserInvoker(ctx context.C
 
 func (c *ClickhouseClusterUser) queryUpdateClickhouseClusterUser(request *client.UpdateClickhouseClusterUserRequest) string {
 	q := make(url.Values)
+	if request.ValidateOnly != nil {
+		q.Add("validateOnly", conv.BoolToString(*request.ValidateOnly))
+	}
 	return q.Encode()
 }
 
@@ -292,6 +295,9 @@ func (c *ClickhouseClusterUser) createUpdateClickhouseClusterUserInvoker(ctx con
 func (c *ClickhouseClusterUser) queryCreateUpdateClickhouseClusterUser(request *client.UpdateClickhouseClusterUserRequest) string {
 	q := make(url.Values)
 	q.Add("createOnly", "true")
+	if request.ValidateOnly != nil {
+		q.Add("validateOnly", conv.BoolToString(*request.ValidateOnly))
+	}
 	return q.Encode()
 }
 
@@ -387,6 +393,9 @@ func (c *ClickhouseClusterUser) updateUpdateClickhouseClusterUserInvoker(ctx con
 func (c *ClickhouseClusterUser) queryUpdateUpdateClickhouseClusterUser(request *client.UpdateUpdateClickhouseClusterUserRequest) string {
 	q := make(url.Values)
 	q.Add("updateOnly", "true")
+	if request.ValidateOnly != nil {
+		q.Add("validateOnly", conv.BoolToString(*request.ValidateOnly))
+	}
 	return q.Encode()
 }
 

@@ -1,0 +1,1 @@
+{"level":"ERROR","message":"request failed","http_req_host":"example.com","http_req_method":"GET","http_req_url":"http://example.com/error","request_id":"request-id","http_req_idempt":"idempotency-key","http_req_duration":0.128,"error":"EOF"}

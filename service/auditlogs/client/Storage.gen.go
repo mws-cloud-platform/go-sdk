@@ -8,7 +8,6 @@ import (
 	"github.com/go-faster/jx"
 
 	"go.mws.cloud/go-sdk/internal/conv"
-	"go.mws.cloud/go-sdk/internal/decode"
 	mwsinternalerrors "go.mws.cloud/go-sdk/internal/errors"
 	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/apimodels/sensitive"
@@ -401,8 +400,9 @@ func (m *ListStoragesResponse) SetErrorWrapper(f func(err error) error) {
 
 // ListStoragesResponse200 is a nested type
 type ListStoragesResponse200 struct {
-	Items         []model.StorageResponse `json:"items" yaml:"items"`
-	NextPageToken *string                 `json:"nextPageToken,omitempty" yaml:"nextPageToken,omitempty"`
+	Items []model.StorageResponse `json:"items" yaml:"items"`
+	// Строка, которую нужно передать в следующем запросе, чтобы получить следующую страницу. Для последней страницы не задан
+	NextPageToken *commonmodel.NextPageToken `json:"nextPageToken,omitempty" yaml:"nextPageToken,omitempty"`
 }
 
 func (m *ListStoragesResponse200) GetItems() []model.StorageResponse {
@@ -416,18 +416,18 @@ func (m *ListStoragesResponse200) SetItems(val []model.StorageResponse) {
 	m.Items = val
 }
 
-func (m *ListStoragesResponse200) GetNextPageToken() *string {
+func (m *ListStoragesResponse200) GetNextPageToken() *commonmodel.NextPageToken {
 	if m != nil {
 		return m.NextPageToken
 	}
 	return nil
 }
 
-func (m *ListStoragesResponse200) SetNextPageToken(val *string) {
+func (m *ListStoragesResponse200) SetNextPageToken(val *commonmodel.NextPageToken) {
 	m.NextPageToken = val
 }
 
-func (m *ListStoragesResponse200) GetNextPageTokenOr(val string) string {
+func (m *ListStoragesResponse200) GetNextPageTokenOr(val commonmodel.NextPageToken) commonmodel.NextPageToken {
 	if m != nil && m.NextPageToken != nil {
 		return *m.NextPageToken
 	}
@@ -486,7 +486,9 @@ func (m *ListStoragesResponse200) encodeFields(e *jx.Encoder) error {
 
 	if m.NextPageToken != nil {
 		e.FieldStart("nextPageToken")
-		e.Str(*m.NextPageToken)
+		if err := m.NextPageToken.Encode(e); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -518,8 +520,8 @@ func (m *ListStoragesResponse200) Decode(d *jx.Decoder) error {
 			m.Items = c
 			return nil
 		case "nextPageToken":
-			v, err := decode.Str(d)
-			if err != nil {
+			var v commonmodel.NextPageToken
+			if err := v.Decode(d); err != nil {
 				return err
 			}
 

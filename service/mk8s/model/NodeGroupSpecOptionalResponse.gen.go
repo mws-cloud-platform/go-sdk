@@ -21,7 +21,7 @@ import (
 type NodeGroupSpecOptionalResponse struct {
 	Zone   string                              `json:"zone" yaml:"zone"`
 	Subnet NodeGroupSpecSubnetOptionalResponse `json:"subnet" yaml:"subnet"`
-	// Настройки сети группы узлов.
+	// Настройки сети группы узлов
 	Network optional.OptionalNil[NodeGroupSpecNetworkOptionalResponse] `json:"network,omitempty" yaml:"network,omitempty"`
 	// Тип ВМ
 	VmType NodeGroupSpecVmTypeOptionalResponse `json:"vmType" yaml:"vmType"`

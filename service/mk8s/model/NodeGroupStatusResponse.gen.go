@@ -48,6 +48,10 @@ type NodeGroupStatusResponse struct {
 	VersionControl  *NodeGroupVersionControlStatusResponse  `json:"versionControl,omitempty" yaml:"versionControl,omitempty"`
 	ServiceAccount  *NodeGroupStatusServiceAccountResponse  `json:"serviceAccount,omitempty" yaml:"serviceAccount,omitempty"`
 	NodeGroupStatus *NodeGroupStatusNodeGroupStatusResponse `json:"nodeGroupStatus,omitempty" yaml:"nodeGroupStatus,omitempty"`
+	// Здоровье группы узлов
+	Health *NodeGroupHealth `json:"health,omitempty" yaml:"health,omitempty"`
+	// Детали текущего состояния группы узлов (статус и здоровье)
+	Conditions []NodeGroupConditionResponse `json:"conditions,omitempty" yaml:"conditions,omitempty"`
 }
 
 func (m *NodeGroupStatusResponse) GetReady() commonmodel.ResourceStatusReadyResponse {
@@ -295,6 +299,34 @@ func (m *NodeGroupStatusResponse) GetNodeGroupStatusOr(val NodeGroupStatusNodeGr
 	return val
 }
 
+func (m *NodeGroupStatusResponse) GetHealth() *NodeGroupHealth {
+	if m != nil {
+		return m.Health
+	}
+	return nil
+}
+
+func (m *NodeGroupStatusResponse) GetHealthOr(val NodeGroupHealth) NodeGroupHealth {
+	if m != nil && m.Health != nil {
+		return *m.Health
+	}
+	return val
+}
+
+func (m *NodeGroupStatusResponse) GetConditions() []NodeGroupConditionResponse {
+	if m != nil {
+		return m.Conditions
+	}
+	return nil
+}
+
+func (m *NodeGroupStatusResponse) GetConditionsOr(val []NodeGroupConditionResponse) []NodeGroupConditionResponse {
+	if m != nil && m.Conditions != nil {
+		return m.Conditions
+	}
+	return val
+}
+
 func (m *NodeGroupStatusResponse) Clone() *NodeGroupStatusResponse {
 	if m == nil {
 		return nil
@@ -349,6 +381,16 @@ func (m *NodeGroupStatusResponse) Clone() *NodeGroupStatusResponse {
 	clone.VersionControl = m.VersionControl.Clone()
 	clone.ServiceAccount = m.ServiceAccount.Clone()
 	clone.NodeGroupStatus = m.NodeGroupStatus.Clone()
+	if m.Health != nil {
+		cloneHealth := *m.Health
+		clone.Health = &cloneHealth
+	}
+	if m.Conditions != nil {
+		clone.Conditions = make([]NodeGroupConditionResponse, len(m.Conditions))
+		for i, v := range m.Conditions {
+			clone.Conditions[i] = *v.Clone()
+		}
+	}
 
 	return &clone
 }
@@ -372,7 +414,7 @@ func (m *NodeGroupStatusResponse) Parse(ctx context.Context) error {
 // Представление поля NodeGroupStatus анонимного типа структуры NodeGroupStatus
 // Real OAPI model name: NodeGroupStatusNodeGroupStatus
 type NodeGroupStatusNodeGroupStatusResponse struct {
-	// Текущий статус группы узлов
+	// Текущий статус группы узлов. Отображает текущие операции, производимые над группой узлов
 	State   *NodeGroupStatusNodeGroupStatusStateResponse `json:"state,omitempty" yaml:"state,omitempty"`
 	Message *string                                      `json:"message,omitempty" yaml:"message,omitempty"`
 }
@@ -444,8 +486,10 @@ const (
 	NodeGroupStatusNodeGroupStatusStateResponse_DEGRADED     NodeGroupStatusNodeGroupStatusStateResponse = "DEGRADED"
 	NodeGroupStatusNodeGroupStatusStateResponse_DELETING     NodeGroupStatusNodeGroupStatusStateResponse = "DELETING"
 	NodeGroupStatusNodeGroupStatusStateResponse_UNKNOWN      NodeGroupStatusNodeGroupStatusStateResponse = "UNKNOWN"
+	NodeGroupStatusNodeGroupStatusStateResponse_UPDATING     NodeGroupStatusNodeGroupStatusStateResponse = "UPDATING"
+	NodeGroupStatusNodeGroupStatusStateResponse_SCALING      NodeGroupStatusNodeGroupStatusStateResponse = "SCALING"
 
-	ErrUnknownNodeGroupStatusNodeGroupStatusStateResponse = consterr.Error(`unknown kind, want one of "INIT", "PENDING", "RUNNING", "SCALING_UP", "SCALING_DOWN", "UPGRADING", "DEGRADED", "DELETING", "UNKNOWN"`)
+	ErrUnknownNodeGroupStatusNodeGroupStatusStateResponse = consterr.Error(`unknown kind, want one of "INIT", "PENDING", "RUNNING", "SCALING_UP", "SCALING_DOWN", "UPGRADING", "DEGRADED", "DELETING", "UNKNOWN", "UPDATING", "SCALING"`)
 )
 
 func NewNodeGroupStatusNodeGroupStatusStateResponse(s string) (NodeGroupStatusNodeGroupStatusStateResponse, error) {
@@ -479,6 +523,10 @@ func (m NodeGroupStatusNodeGroupStatusStateResponse) IsValid() bool {
 	case NodeGroupStatusNodeGroupStatusStateResponse_DELETING:
 		return true
 	case NodeGroupStatusNodeGroupStatusStateResponse_UNKNOWN:
+		return true
+	case NodeGroupStatusNodeGroupStatusStateResponse_UPDATING:
+		return true
+	case NodeGroupStatusNodeGroupStatusStateResponse_SCALING:
 		return true
 	}
 	return false
@@ -841,6 +889,24 @@ func (m *NodeGroupStatusResponse) encodeFields(e *jx.Encoder) error {
 			return err
 		}
 	}
+
+	if m.Health != nil {
+		e.FieldStart("health")
+		if err := m.Health.Encode(e); err != nil {
+			return err
+		}
+	}
+
+	if m.Conditions != nil {
+		e.FieldStart("conditions")
+		e.ArrStart()
+		for _, elem := range m.Conditions {
+			if err := elem.Encode(e); err != nil {
+				return err
+			}
+		}
+		e.ArrEnd()
+	}
 	return nil
 }
 
@@ -888,10 +954,6 @@ func (m *NodeGroupStatusResponse) Decode(d *jx.Decoder) error {
 			m.VmType = &v
 			return nil
 		case "cpu":
-			if d.Next() == jx.Null {
-				return d.Null()
-			}
-
 			v, err := decode.Str(d)
 			if err != nil {
 				return err
@@ -900,10 +962,6 @@ func (m *NodeGroupStatusResponse) Decode(d *jx.Decoder) error {
 			m.Cpu = &v
 			return nil
 		case "memory":
-			if d.Next() == jx.Null {
-				return d.Null()
-			}
-
 			var v bytesize.ByteSize
 			if err := v.Decode(d); err != nil {
 				return err
@@ -912,10 +970,6 @@ func (m *NodeGroupStatusResponse) Decode(d *jx.Decoder) error {
 			m.Memory = &v
 			return nil
 		case "imageStorageSize":
-			if d.Next() == jx.Null {
-				return d.Null()
-			}
-
 			var v bytesize.ByteSize
 			if err := v.Decode(d); err != nil {
 				return err
@@ -924,10 +978,6 @@ func (m *NodeGroupStatusResponse) Decode(d *jx.Decoder) error {
 			m.ImageStorageSize = &v
 			return nil
 		case "imageStorageIops":
-			if d.Next() == jx.Null {
-				return d.Null()
-			}
-
 			v, err := decode.Int64(d)
 			if err != nil {
 				return err
@@ -944,10 +994,6 @@ func (m *NodeGroupStatusResponse) Decode(d *jx.Decoder) error {
 			m.MaxPods = &v
 			return nil
 		case "localDisks":
-			if d.Next() == jx.Null {
-				return d.Null()
-			}
-
 			c := make([]LocalDiskStatusResponse, 0)
 			if err := d.Arr(reserrors.PathAccumulatorErrorAsIndexArrFuncWrap(func(d *jx.Decoder) error {
 				var v LocalDiskStatusResponse
@@ -963,10 +1009,6 @@ func (m *NodeGroupStatusResponse) Decode(d *jx.Decoder) error {
 			m.LocalDisks = c
 			return nil
 		case "dataCache":
-			if d.Next() == jx.Null {
-				return d.Null()
-			}
-
 			v, err := decode.Bool(d)
 			if err != nil {
 				return err
@@ -987,10 +1029,6 @@ func (m *NodeGroupStatusResponse) Decode(d *jx.Decoder) error {
 			m.Scale = &v
 			return nil
 		case "nodesReady":
-			if d.Next() == jx.Null {
-				return d.Null()
-			}
-
 			v, err := decode.Int(d)
 			if err != nil {
 				return err
@@ -999,10 +1037,6 @@ func (m *NodeGroupStatusResponse) Decode(d *jx.Decoder) error {
 			m.NodesReady = &v
 			return nil
 		case "labels":
-			if d.Next() == jx.Null {
-				return d.Null()
-			}
-
 			c := make([]NodeLabelSpecResponse, 0)
 			if err := d.Arr(reserrors.PathAccumulatorErrorAsIndexArrFuncWrap(func(d *jx.Decoder) error {
 				var v NodeLabelSpecResponse
@@ -1018,10 +1052,6 @@ func (m *NodeGroupStatusResponse) Decode(d *jx.Decoder) error {
 			m.Labels = c
 			return nil
 		case "taints":
-			if d.Next() == jx.Null {
-				return d.Null()
-			}
-
 			c := make([]NodeTaintSpecResponse, 0)
 			if err := d.Arr(reserrors.PathAccumulatorErrorAsIndexArrFuncWrap(func(d *jx.Decoder) error {
 				var v NodeTaintSpecResponse
@@ -1084,6 +1114,29 @@ func (m *NodeGroupStatusResponse) Decode(d *jx.Decoder) error {
 
 			m.NodeGroupStatus = &v
 			return nil
+		case "health":
+			var v NodeGroupHealth
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.Health = &v
+			return nil
+		case "conditions":
+			c := make([]NodeGroupConditionResponse, 0)
+			if err := d.Arr(reserrors.PathAccumulatorErrorAsIndexArrFuncWrap(func(d *jx.Decoder) error {
+				var v NodeGroupConditionResponse
+				if err := v.Decode(d); err != nil {
+					return err
+				}
+				c = append(c, v)
+				return nil
+			})); err != nil {
+				return err
+			}
+
+			m.Conditions = c
+			return nil
 		default:
 			return d.Skip()
 		}
@@ -1138,10 +1191,6 @@ func (m *NodeGroupStatusNodeGroupStatusResponse) Decode(d *jx.Decoder) error {
 	return d.ObjBytes(reserrors.PathAccumulatorErrorObjBytesFuncWrap(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
 		case "state":
-			if d.Next() == jx.Null {
-				return d.Null()
-			}
-
 			var v NodeGroupStatusNodeGroupStatusStateResponse
 			if err := v.Decode(d); err != nil {
 				return err
@@ -1150,10 +1199,6 @@ func (m *NodeGroupStatusNodeGroupStatusResponse) Decode(d *jx.Decoder) error {
 			m.State = &v
 			return nil
 		case "message":
-			if d.Next() == jx.Null {
-				return d.Null()
-			}
-
 			v, err := decode.Str(d)
 			if err != nil {
 				return err
@@ -1313,10 +1358,6 @@ func (m *NodeGroupStatusScaleResponse) Decode(d *jx.Decoder) error {
 	return d.ObjBytes(reserrors.PathAccumulatorErrorObjBytesFuncWrap(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
 		case "fixed":
-			if d.Next() == jx.Null {
-				return d.Null()
-			}
-
 			v, err := decode.Int(d)
 			if err != nil {
 				return err

@@ -288,6 +288,8 @@ type DeleteClickhouseClusterBackupRequest struct {
 	Backup string // path: "backup"
 	// Удалить ресурс без возможности восстановления
 	Purge *bool // query: "purge"
+	// Dry run позволяет выполнить все проверки для выполнения операции, но не выполнять саму операцию.
+	ValidateOnly *bool // query: "validateOnly"
 }
 
 func (m *DeleteClickhouseClusterBackupRequest) SetAuthorization(authorization sensitive.Sensitive[string]) {
@@ -429,6 +431,8 @@ type UpsertClickhouseClusterBackupRequest struct {
 	Cluster string // path: "cluster"
 	// Имя резервной копии.
 	Backup string // path: "backup"
+	// Dry run позволяет выполнить все проверки для выполнения операции, но не выполнять саму операцию.
+	ValidateOnly *bool // query: "validateOnly"
 	// Данные для создания резервной копии кластера ClickHouse
 	Body model.ClickhouseBackupRequest // body
 }
@@ -465,6 +469,8 @@ type UpdateClickhouseClusterBackupRequest struct {
 	Cluster string // path: "cluster"
 	// Имя резервной копии.
 	Backup string // path: "backup"
+	// Dry run позволяет выполнить все проверки для выполнения операции, но не выполнять саму операцию.
+	ValidateOnly *bool // query: "validateOnly"
 	// Данные для создания резервной копии кластера ClickHouse
 	Body model.UpdateClickhouseBackupRequest // body
 }

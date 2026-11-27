@@ -3,6 +3,7 @@
 package model
 
 import (
+	"context"
 	"time"
 
 	"github.com/go-faster/jx"
@@ -104,6 +105,18 @@ func (m *KafkaUserResponse) Clone() *KafkaUserResponse {
 	clone.Spec = *m.Spec.Clone()
 	clone.Status = m.Status.Clone()
 	return &clone
+}
+
+func (m *KafkaUserResponse) Parse(ctx context.Context) error {
+	if m == nil {
+		return nil
+	}
+
+	if err := m.Status.Parse(ctx); err != nil {
+		return reserrors.NewPathAccumulatorError("Status", err)
+	}
+
+	return nil
 }
 
 // Представление поля Metadata анонимного типа структуры KafkaUser

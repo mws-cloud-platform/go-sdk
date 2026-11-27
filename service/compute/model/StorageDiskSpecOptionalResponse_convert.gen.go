@@ -27,6 +27,24 @@ func StorageDiskSpecRequestToOptionalResponse(request *StorageDiskSpecRequest) (
 	if request.Iops != nil {
 		response.Iops = optional.NewOptional(*request.Iops)
 	}
+	if request.Encryption != nil {
+		tmpEncryption, err := StorageDiskSpecEncryptionRequestToOptionalResponse(request.Encryption)
+		if err != nil {
+			return nil, err
+		}
+		response.Encryption = optional.NewOptionalNil(*tmpEncryption)
+	}
+	return &response, nil
+}
+
+func StorageDiskSpecEncryptionRequestToOptionalResponse(request *StorageDiskSpecEncryptionRequest) (*StorageDiskSpecEncryptionOptionalResponse, error) {
+	if request == nil {
+		return nil, nil
+	}
+	var response StorageDiskSpecEncryptionOptionalResponse
+	if request.CryptoKeyId != nil {
+		response.CryptoKeyId = optional.NewOptional(*request.CryptoKeyId)
+	}
 	return &response, nil
 }
 

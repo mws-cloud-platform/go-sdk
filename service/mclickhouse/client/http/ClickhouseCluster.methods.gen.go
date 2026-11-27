@@ -156,6 +156,8 @@ func (c *ClickhouseCluster) stopClusterInvoker(ctx context.Context, anyReq any, 
 		return err
 	}
 
+	httpReq.URL.RawQuery = c.queryStopCluster(request)
+
 	commonclient.AddOutgoingMetadataToHeader(ctx, httpReq)
 	c.headerStopCluster(httpReq, request)
 
@@ -180,6 +182,14 @@ func (c *ClickhouseCluster) stopClusterInvoker(ctx context.Context, anyReq any, 
 	*respPtr = *decodedResp
 
 	return nil
+}
+
+func (c *ClickhouseCluster) queryStopCluster(request *client.StopClusterRequest) string {
+	q := make(url.Values)
+	if request.ValidateOnly != nil {
+		q.Add("validateOnly", conv.BoolToString(*request.ValidateOnly))
+	}
+	return q.Encode()
 }
 
 func (c *ClickhouseCluster) headerStopCluster(req *http.Request, request *client.StopClusterRequest) {
@@ -234,6 +244,8 @@ func (c *ClickhouseCluster) startClusterInvoker(ctx context.Context, anyReq any,
 		return err
 	}
 
+	httpReq.URL.RawQuery = c.queryStartCluster(request)
+
 	commonclient.AddOutgoingMetadataToHeader(ctx, httpReq)
 	c.headerStartCluster(httpReq, request)
 
@@ -258,6 +270,14 @@ func (c *ClickhouseCluster) startClusterInvoker(ctx context.Context, anyReq any,
 	*respPtr = *decodedResp
 
 	return nil
+}
+
+func (c *ClickhouseCluster) queryStartCluster(request *client.StartClusterRequest) string {
+	q := make(url.Values)
+	if request.ValidateOnly != nil {
+		q.Add("validateOnly", conv.BoolToString(*request.ValidateOnly))
+	}
+	return q.Encode()
 }
 
 func (c *ClickhouseCluster) headerStartCluster(req *http.Request, request *client.StartClusterRequest) {
@@ -341,6 +361,9 @@ func (c *ClickhouseCluster) queryDeleteClickhouseCluster(request *client.DeleteC
 	q := make(url.Values)
 	if request.Purge != nil {
 		q.Add("purge", conv.BoolToString(*request.Purge))
+	}
+	if request.ValidateOnly != nil {
+		q.Add("validateOnly", conv.BoolToString(*request.ValidateOnly))
 	}
 	return q.Encode()
 }
@@ -509,6 +532,9 @@ func (c *ClickhouseCluster) upsertClickhouseClusterInvoker(ctx context.Context, 
 
 func (c *ClickhouseCluster) queryUpsertClickhouseCluster(request *client.UpsertClickhouseClusterRequest) string {
 	q := make(url.Values)
+	if request.ValidateOnly != nil {
+		q.Add("validateOnly", conv.BoolToString(*request.ValidateOnly))
+	}
 	return q.Encode()
 }
 
@@ -603,6 +629,9 @@ func (c *ClickhouseCluster) createClickhouseClusterInvoker(ctx context.Context, 
 func (c *ClickhouseCluster) queryCreateClickhouseCluster(request *client.UpsertClickhouseClusterRequest) string {
 	q := make(url.Values)
 	q.Add("createOnly", "true")
+	if request.ValidateOnly != nil {
+		q.Add("validateOnly", conv.BoolToString(*request.ValidateOnly))
+	}
 	return q.Encode()
 }
 
@@ -697,6 +726,9 @@ func (c *ClickhouseCluster) updateClickhouseClusterInvoker(ctx context.Context, 
 func (c *ClickhouseCluster) queryUpdateClickhouseCluster(request *client.UpdateClickhouseClusterRequest) string {
 	q := make(url.Values)
 	q.Add("updateOnly", "true")
+	if request.ValidateOnly != nil {
+		q.Add("validateOnly", conv.BoolToString(*request.ValidateOnly))
+	}
 	return q.Encode()
 }
 

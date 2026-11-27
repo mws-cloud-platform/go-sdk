@@ -11,6 +11,7 @@ import (
 	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/optional"
 	"go.mws.cloud/go-sdk/service/resources/references/compute"
+	"go.mws.cloud/go-sdk/service/resources/references/kms"
 )
 
 type UpdateStorageDiskSpecRequest struct {
@@ -27,6 +28,11 @@ type UpdateStorageDiskSpecRequest struct {
 	DiskType optional.Optional[compute.DiskTypeRef] `json:"diskType" yaml:"diskType"`
 	// Запрашиваемое пользователем значение IOPS
 	Iops optional.Optional[Iops] `json:"iops" yaml:"iops"`
+	// Способ шифрования диска
+	//
+	// Неизменяемое поле. Можно установить значение только при создании.
+	// При обновлении значение не следует заполнять, либо оно должно совпадать с текущим.
+	Encryption optional.OptionalNil[UpdateStorageDiskSpecEncryptionRequest] `json:"encryption" yaml:"encryption"`
 }
 
 func (m *StorageDiskSpecRequest) AsUpdateModel() UpdateStorageDiskSpecRequest {
@@ -43,6 +49,9 @@ func (m *StorageDiskSpecRequest) AsUpdateModel() UpdateStorageDiskSpecRequest {
 	if m.Iops != nil {
 		u.Iops = optional.NewOptional(m.GetIopsOr(0))
 	}
+	if m.Encryption != nil {
+		u.Encryption = optional.NewOptionalNil(m.Encryption.AsUpdateModel())
+	}
 	return u
 }
 
@@ -55,6 +64,7 @@ func (m *StorageDiskSpecRequest) Diff(src *StorageDiskSpecRequest) UpdateStorage
 		upd.Source = m.diffSource(src)
 		upd.DiskType = m.diffDiskType(src)
 		upd.Iops = m.diffIops(src)
+		upd.Encryption = m.diffEncryption(src)
 	}
 	return upd
 }
@@ -79,6 +89,11 @@ func (m *StorageDiskSpecRequest) WithChanges(u UpdateStorageDiskSpecRequest) Sto
 	if u.Iops.IsSet() {
 		out.Iops = new(u.Iops.Value)
 	}
+	if u.Encryption.IsSet() {
+		out.Encryption = new(out.Encryption.WithChanges(u.Encryption.Value))
+	} else if u.Encryption.IsNull() {
+		out.Encryption = nil
+	}
 	return out
 }
 
@@ -87,7 +102,8 @@ func (m UpdateStorageDiskSpecRequest) HasChanges() bool {
 	return m.Size.Set ||
 		m.Source.Set ||
 		m.DiskType.Set ||
-		m.Iops.Set
+		m.Iops.Set ||
+		m.Encryption.Set
 }
 
 func (m *UpdateStorageDiskSpecRequest) Parse(ctx context.Context) error {
@@ -104,6 +120,12 @@ func (m *UpdateStorageDiskSpecRequest) Parse(ctx context.Context) error {
 	if m.DiskType.IsSet() {
 		if err := m.DiskType.Value.Parse(ctx); err != nil {
 			return reserrors.NewPathAccumulatorError("DiskType", err)
+		}
+	}
+
+	if m.Encryption.IsSet() && !m.Encryption.IsNull() {
+		if err := m.Encryption.Value.Parse(ctx); err != nil {
+			return reserrors.NewPathAccumulatorError("Encryption", err)
 		}
 	}
 
@@ -133,6 +155,78 @@ func (m *StorageDiskSpecRequest) diffDiskType(src *StorageDiskSpecRequest) optio
 func (m *StorageDiskSpecRequest) diffIops(src *StorageDiskSpecRequest) optional.Optional[Iops] {
 	nilDiffers := src != nil && m == nil
 	return commonclient.DiffPrimitiveNonRequired(src.GetIops(), m.GetIops(), nilDiffers)
+}
+
+func (m *StorageDiskSpecRequest) diffEncryption(src *StorageDiskSpecRequest) optional.OptionalNil[UpdateStorageDiskSpecEncryptionRequest] {
+	nilDiffers := src != nil && m == nil
+	value := m.GetEncryption().Diff(src.GetEncryption())
+	return optional.OptionalNil[UpdateStorageDiskSpecEncryptionRequest]{
+		Value: value,
+		Set:   nilDiffers || value.HasChanges(),
+		Null:  nilDiffers,
+	}
+}
+
+type UpdateStorageDiskSpecEncryptionRequest struct {
+	// Идентификатор пользовательского ключа
+	//
+	// Неизменяемое поле. Можно установить значение только при создании.
+	// При обновлении значение не следует заполнять, либо оно должно совпадать с текущим.
+	CryptoKeyId optional.Optional[kms.CryptoKeyRef] `json:"cryptoKeyId" yaml:"cryptoKeyId"`
+}
+
+func (m *StorageDiskSpecEncryptionRequest) AsUpdateModel() UpdateStorageDiskSpecEncryptionRequest {
+	var u UpdateStorageDiskSpecEncryptionRequest
+	if m.CryptoKeyId != nil {
+		u.CryptoKeyId = optional.NewOptional(m.GetCryptoKeyIdOr(kms.CryptoKeyRef{}))
+	}
+	return u
+}
+
+// Diff creates an object that can be used in Update methods. This object represents changes from src to the current state
+func (m *StorageDiskSpecEncryptionRequest) Diff(src *StorageDiskSpecEncryptionRequest) UpdateStorageDiskSpecEncryptionRequest {
+	nilDiffers := src != nil && m == nil
+	upd := UpdateStorageDiskSpecEncryptionRequest{}
+	if !nilDiffers {
+		upd.CryptoKeyId = m.diffCryptoKeyId(src)
+	}
+	return upd
+}
+
+func (m *StorageDiskSpecEncryptionRequest) WithChanges(u UpdateStorageDiskSpecEncryptionRequest) StorageDiskSpecEncryptionRequest {
+	var out StorageDiskSpecEncryptionRequest
+	if m != nil {
+		out = *m
+	}
+
+	if u.CryptoKeyId.IsSet() {
+		out.CryptoKeyId = new(u.CryptoKeyId.Value)
+	}
+	return out
+}
+
+// HasChanges returns true if any field has Set == true
+func (m UpdateStorageDiskSpecEncryptionRequest) HasChanges() bool {
+	return m.CryptoKeyId.Set
+}
+
+func (m *UpdateStorageDiskSpecEncryptionRequest) Parse(ctx context.Context) error {
+	if m == nil {
+		return nil
+	}
+
+	if m.CryptoKeyId.IsSet() {
+		if err := m.CryptoKeyId.Value.Parse(ctx); err != nil {
+			return reserrors.NewPathAccumulatorError("CryptoKeyId", err)
+		}
+	}
+
+	return nil
+}
+
+func (m *StorageDiskSpecEncryptionRequest) diffCryptoKeyId(src *StorageDiskSpecEncryptionRequest) optional.Optional[kms.CryptoKeyRef] {
+	nilDiffers := src != nil && m == nil
+	return commonclient.DiffPrimitiveNonRequired(src.GetCryptoKeyId(), m.GetCryptoKeyId(), nilDiffers)
 }
 
 type UpdateStorageDiskSpecSourceRequest struct {

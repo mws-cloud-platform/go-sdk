@@ -5,6 +5,7 @@ package metastore
 import (
 	"context"
 	"fmt"
+	"regexp"
 
 	"github.com/go-faster/jx"
 
@@ -18,9 +19,13 @@ import (
 )
 
 var (
-	IcebergTableRefTemplate = resparsers.Template{
+	IcebergTableTableValidatePattern     = regexp.MustCompile(`^[^/]+$`)
+	IcebergTableNamespaceValidatePattern = regexp.MustCompile(`^[^/]+$`)
+	IcebergTableCatalogValidatePattern   = regexp.MustCompile(`^[^/]+$`)
+	IcebergTableRefTemplate              = resparsers.Template{
 		{
 			Value:       "table",
+			Pattern:     IcebergTableTableValidatePattern,
 			IsConstant:  false,
 			SearchAfter: false,
 		},
@@ -31,6 +36,7 @@ var (
 		},
 		{
 			Value:       "namespace",
+			Pattern:     IcebergTableNamespaceValidatePattern,
 			IsConstant:  false,
 			SearchAfter: true,
 		},
@@ -41,6 +47,7 @@ var (
 		},
 		{
 			Value:       "catalog",
+			Pattern:     IcebergTableCatalogValidatePattern,
 			IsConstant:  false,
 			SearchAfter: true,
 		},
@@ -79,6 +86,15 @@ func NewIcebergTableID(project, catalog, namespace, table string) (IcebergTableI
 	}
 	if project == "" {
 		return IcebergTableID{}, reserrors.NewFieldIsEmptyError("project")
+	}
+	if match := IcebergTableTableValidatePattern.Match([]byte(table)); !match {
+		return IcebergTableID{}, fmt.Errorf("%w %s: %s", resparsers.ErrPatternMatches, "table", table)
+	}
+	if match := IcebergTableNamespaceValidatePattern.Match([]byte(namespace)); !match {
+		return IcebergTableID{}, fmt.Errorf("%w %s: %s", resparsers.ErrPatternMatches, "namespace", namespace)
+	}
+	if match := IcebergTableCatalogValidatePattern.Match([]byte(catalog)); !match {
+		return IcebergTableID{}, fmt.Errorf("%w %s: %s", resparsers.ErrPatternMatches, "catalog", catalog)
 	}
 	m := IcebergTableID{
 		table:     table,
@@ -267,25 +283,13 @@ func (m *IcebergTableID) parse() error {
 }
 
 func NewIcebergTableRef(project, catalog, namespace, table string) (IcebergTableRef, error) {
-	if table == "" {
-		return IcebergTableRef{}, reserrors.NewFieldIsEmptyError("table")
+	id, err := NewIcebergTableID(project, catalog, namespace, table)
+	if err != nil {
+		return IcebergTableRef{}, err
 	}
-	if namespace == "" {
-		return IcebergTableRef{}, reserrors.NewFieldIsEmptyError("namespace")
-	}
-	if catalog == "" {
-		return IcebergTableRef{}, reserrors.NewFieldIsEmptyError("catalog")
-	}
-	if project == "" {
-		return IcebergTableRef{}, reserrors.NewFieldIsEmptyError("project")
-	}
+
 	m := IcebergTableRef{
-		id: IcebergTableID{
-			table:     table,
-			namespace: namespace,
-			catalog:   catalog,
-			project:   project,
-		},
+		id: id,
 	}
 	m.id.path = m.absolutePath()
 	return m, nil

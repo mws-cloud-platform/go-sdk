@@ -109,6 +109,7 @@ func (c *IcebergRoleBinding) headerListIcebergRoleBindings(req *http.Request, re
 	req.Header.Add("Authorization", conv.StringToString(request.Authorization.Value()))
 }
 
+// Deprecated: Используйте deleteIcebergCatalogRoleBinding, deleteIcebergNamespaceRoleBinding, deleteIcebergTableRoleBinding или deleteIcebergViewRoleBinding.
 // DeleteIcebergRoleBinding удаляет привязку роли, которая предоставляет разрешения субъекту для ресурсов Iceberg-каталога.
 // Гарантируется, что либо будет заполнено одно из полей ответа, либо вернется ошибка.
 //
@@ -191,6 +192,7 @@ func (c *IcebergRoleBinding) headerDeleteIcebergRoleBinding(req *http.Request, r
 	req.Header.Add("Authorization", conv.StringToString(request.Authorization.Value()))
 }
 
+// Deprecated: Используйте getIcebergCatalogRoleBinding, getIcebergNamespaceRoleBinding, getIcebergTableRoleBinding или getIcebergViewRoleBinding.
 // GetIcebergRoleBinding возвращает привязку роли (метаданные и поля `subject`, `role`, `resource` в `spec`) по имени.
 // Имя задаётся пользователем, должно соответствовать шаблону имени привязки роли в IAM и может быть получено из ответа метода «Получить список привязок ролей для ресурсов Iceberg».
 // Гарантируется, что либо будет заполнено одно из полей ответа, либо вернется ошибка.
@@ -267,6 +269,7 @@ func (c *IcebergRoleBinding) headerGetIcebergRoleBinding(req *http.Request, requ
 	req.Header.Add("Authorization", conv.StringToString(request.Authorization.Value()))
 }
 
+// Deprecated: Используйте upsertIcebergCatalogRoleBinding, upsertIcebergNamespaceRoleBinding, upsertIcebergTableRoleBinding или upsertIcebergViewRoleBinding.
 // UpsertIcebergRoleBinding создает или обновляет привязку роли, которая предоставляет разрешения субъекту для ресурсов Iceberg-каталога (каталоги, пространства имен, таблицы, представления).
 // Гарантируется, что либо будет заполнено одно из полей ответа, либо вернется ошибка.
 //
@@ -360,6 +363,7 @@ func (c *IcebergRoleBinding) headerUpsertIcebergRoleBinding(req *http.Request, r
 	}
 }
 
+// Deprecated: Используйте upsertIcebergCatalogRoleBinding, upsertIcebergNamespaceRoleBinding, upsertIcebergTableRoleBinding или upsertIcebergViewRoleBinding.
 // CreateIcebergRoleBinding создает или обновляет привязку роли, которая предоставляет разрешения субъекту для ресурсов Iceberg-каталога (каталоги, пространства имен, таблицы, представления).
 // Данный метод не описан в OpenAPI-спецификации, он был сгенерирован на основе операции upsert, для удобства.
 // Гарантируется, что либо будет заполнено одно из полей ответа, либо вернется ошибка.
@@ -455,6 +459,7 @@ func (c *IcebergRoleBinding) headerCreateIcebergRoleBinding(req *http.Request, r
 	}
 }
 
+// Deprecated: Используйте upsertIcebergCatalogRoleBinding, upsertIcebergNamespaceRoleBinding, upsertIcebergTableRoleBinding или upsertIcebergViewRoleBinding.
 // UpdateIcebergRoleBinding создает или обновляет привязку роли, которая предоставляет разрешения субъекту для ресурсов Iceberg-каталога (каталоги, пространства имен, таблицы, представления).
 // Данный метод не описан в OpenAPI-спецификации, он был сгенерирован на основе операции upsert, для удобства.
 // Гарантируется, что либо будет заполнено одно из полей ответа, либо вернется ошибка.

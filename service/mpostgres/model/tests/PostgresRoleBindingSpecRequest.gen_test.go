@@ -25,6 +25,6 @@ func TestPostgresRoleBindingSpecRequestMarshalling(t *testing.T) {
 
 func initPostgresRoleBindingSpecRequest() model.PostgresRoleBindingSpecRequest {
 	var v model.PostgresRoleBindingSpecRequest
-	v.UserId = mpostgres.NewMustPostgresClusterUserRef("projectID", "y", "9vBs7")
+	v.UserId = mpostgres.NewMustPostgresClusterUserRef("projectID", "x", "q")
 	return v
 }

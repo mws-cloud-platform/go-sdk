@@ -1,0 +1,1 @@
+{"level":"ERROR","message":"panic occurred during request","http_req_host":"example.com","http_req_method":"GET","http_req_url":"http://example.com/panic","http_req_duration":5,"stacktrace":"stub","reason":"oops!"}

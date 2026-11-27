@@ -21,6 +21,8 @@ MWS Cloud Platform SDK for Go.
 		- [Service Account Authorized Key](#service-account-authorized-key)
 		- [Custom Credentials Provider](#custom-credentials-provider)
 		- [Instance Metadata Service](#instance-metadata-service)
+		- [Service Account Impersonation](#service-account-impersonation)
+		- [Credentials Caching](#credentials-caching)
 	- [Examples](#examples)
 	- [Documentation](#documentation)
 	- [Get Help](#get-help)
@@ -141,6 +143,7 @@ can provide this information using environment variables and functional options.
 - `MWS_TOKEN` - IAM token for authentication. If not empty, it will be used in all client requests that require authentication.
 - `MWS_SERVICE_ACCOUNT_AUTHORIZED_KEY_PATH` - Path to the service account authorized key file used for authentication. Has no effect if `MWS_TOKEN` is not empty.
 - `MWS_TIMEOUT` - Timeout for all client requests (default: `5s`).
+- `MWS_RETRY_MAX_ATTEMPTS` - Maximum attempts for retriable requests (default: `3`; non-positive values use the default). Also available as `Config.RetryMaxAttempts`.
 - `MWS_LOG_LEVEL` - If set, enables SDK operations logging at the specified level. Available levels: `debug`, `info`, `warn`, `error`, `fatal`.
 - `MWS_TRACE_ENABLED` - Enables recording of additional trace data during logging. Trace output may contain sensitive data and is intended for debugging use only.
 
@@ -159,6 +162,10 @@ sdk, err := mws.Load(ctx,
 Note that functional options have highest priority and overrides behavior based
 on the environment variables and configuration defaults.
 
+Service endpoints are resolved through discovery by default. Token issuance
+resolves the public service identifier `iam`. Use `WithServiceEndpointResolver`
+to provide a custom resolver. `Close` cancels active requests and releases resources.
+
 ## Authentication
 
 MWS Go SDK supports various authentication methods.
@@ -173,7 +180,7 @@ Alternatively, this can be done directly in code:
 sdk, err := mws.Load(ctx, mws.WithCredentials(
 	credentials.StaticProvider(credentials.Credentials{
 		AccessToken: credentials.NewAccessToken("mws-iam-token"),
-	})
+	}),
 ))
 ```
 
@@ -208,6 +215,77 @@ If none of the listed authentication methods is used, SDK will try to detect if 
 with an [attached service account](https://mws.ru/docs/cloud-platform/compute/general/vm-add-change-delete-sa.html)
 by performing a request to the [instance metadata service](https://mws.ru/docs/cloud-platform/compute/general/vm-metadata-overview.html). 
 If the request succeeds, SDK will use credentials from the metadata service for authentication.
+
+To select VM service account authentication explicitly, use `mws.WithVMServiceAccount()`.
+This skips automatic VM detection and obtains credentials from the metadata service
+when a request needs them.
+
+An explicit `mws.WithCredentials` provider takes precedence over all other base
+credentials. Otherwise, an explicit VM service account takes precedence over an
+explicit service account key, followed by `MWS_TOKEN`, the authorized key file,
+and automatic VM detection. Without any credentials, SDK uses anonymous access.
+
+### Service Account Impersonation
+
+Enable impersonation when loading SDK and select the target service account in
+the request context. SDK uses the selected base credentials to obtain a token
+for the target through the public IAM API:
+
+```go
+sdk, err := mws.Load(ctx, mws.WithImpersonation())
+if err != nil {
+	log.Panicln("load sdk", err)
+}
+defer sdk.Close(ctx)
+
+ctx = iam.WithServiceAccount(ctx, iam.ServiceAccount{
+	Project: "my-project",
+	Name:    "target-sa",
+})
+// Pass ctx to the generated service client method.
+```
+
+For a chain of service accounts, use `iam.WithImpersonationChain` instead:
+
+```go
+ctx = iam.WithImpersonationChain(ctx,
+	iam.ServiceAccount{Project: "my-project", Name: "first-sa"},
+	iam.ServiceAccount{Project: "my-project", Name: "target-sa"},
+)
+```
+
+SDK issues each token using the preceding credentials. Only service accounts can
+be impersonated: any other subject in the chain results in an error. Without
+a selected service account, SDK uses the base credentials.
+
+`WithImpersonation` also applies to a provider passed to `WithCredentials`.
+`mws.Load` resolves the IAM endpoint when impersonation is enabled and returns
+an error if it cannot be resolved. Impersonation requires base credentials: with
+anonymous access, a selected service account results in an error. Without this
+option, SDK ignores a service account in the context and uses the base credentials.
+
+### Credentials Caching
+
+Service account and VM providers use an in-memory credentials cache by default.
+Impersonation uses a separate cache for intermediate and target tokens. Both
+caches use the existing provider expiration and refresh policy and are released
+when SDK is closed.
+
+Use `mws.WithCredentialsCache` to supply the base provider's cache.
+The caller owns the supplied cache and closes it after SDK. This option
+does not change the behavior of a custom `WithCredentials` provider or the
+separate in-memory impersonation cache.
+Keep persistent base credentials separate from impersonated tokens.
+
+To disable caching for the SDK-created base provider:
+
+```go
+sdk, err := mws.Load(ctx, mws.WithCredentialsCache(credentials.NewNoopCache()))
+```
+
+The provider returned by `sdk.CredentialsProvider()` supports
+`credentials.Invalidator` when the selected provider implements it. Invalidating
+an impersonated provider also invalidates its base provider when supported.
 
 ## Examples
 

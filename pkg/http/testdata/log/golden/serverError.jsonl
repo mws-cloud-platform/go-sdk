@@ -1,0 +1,1 @@
+{"level":"ERROR","message":"request completed with server error","http_req_host":"example.com","http_req_method":"GET","http_req_url":"http://example.com/serverError","request_id":"request-id","http_req_idempt":"idempotency-key","http_req_duration":0.128,"http_resp_code":500,"http_resp_proto":"HTTP/1.1","http_resp_status":"Internal Server Error","http_resp_size":-1}

@@ -85,6 +85,9 @@ func (c *VmType) listVmTypesInvoker(ctx context.Context, anyReq any, response co
 
 func (c *VmType) queryListVmTypes(request *client.ListVmTypesRequest) string {
 	q := make(url.Values)
+	if request.Project != nil {
+		q.Add("project", conv.StringToString(*request.Project))
+	}
 	if request.PageSize != nil {
 		q.Add("pageSize", conv.IntToString(*request.PageSize))
 	}

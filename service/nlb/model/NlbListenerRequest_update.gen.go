@@ -11,6 +11,9 @@ import (
 
 type UpdateNlbListenerRequest struct {
 	// Конфигурация IP-адреса внутреннего балансировщика.
+	//
+	// Неизменяемое поле. Можно установить значение только при создании.
+	// При обновлении значение не следует заполнять, либо оно должно совпадать с текущим.
 	Internal optional.OptionalNil[UpdateNlbListenerInternalRequest] `json:"internal" yaml:"internal"`
 	// Конфигурация IP-адреса внутреннего балансировщика.
 	External optional.OptionalNil[UpdateNlbListenerExternalRequest] `json:"external" yaml:"external"`

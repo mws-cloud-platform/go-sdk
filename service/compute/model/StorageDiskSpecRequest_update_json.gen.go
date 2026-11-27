@@ -9,6 +9,7 @@ import (
 	"go.mws.cloud/go-sdk/internal/conv"
 	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/service/resources/references/compute"
+	"go.mws.cloud/go-sdk/service/resources/references/kms"
 )
 
 func (m UpdateStorageDiskSpecRequest) MarshalJSON() ([]byte, error) {
@@ -62,6 +63,17 @@ func (m *UpdateStorageDiskSpecRequest) encodeFields(e *jx.Encoder) error {
 			return err
 		}
 	}
+
+	if m.Encryption.IsSet() {
+		e.FieldStart("encryption")
+		if m.Encryption.IsNull() {
+			e.Null()
+		} else {
+			if err := m.Encryption.Value.Encode(e); err != nil {
+				return err
+			}
+		}
+	}
 	return nil
 }
 
@@ -112,6 +124,75 @@ func (m *UpdateStorageDiskSpecRequest) Decode(d *jx.Decoder) error {
 			}
 
 			m.Iops.SetTo(v)
+			return nil
+		case "encryption":
+			if d.Next() == jx.Null {
+				m.Encryption.SetToNull()
+				return d.Null()
+			}
+
+			var v UpdateStorageDiskSpecEncryptionRequest
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.Encryption.SetTo(v)
+			return nil
+		default:
+			return d.Skip()
+		}
+	}))
+}
+
+func (m UpdateStorageDiskSpecEncryptionRequest) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	if err := m.Encode(&e); err != nil {
+		return nil, err
+	}
+	return e.Bytes(), nil
+}
+
+func (m *UpdateStorageDiskSpecEncryptionRequest) Encode(e *jx.Encoder) error {
+	if m == nil {
+		e.Null()
+		return nil
+	}
+	e.ObjStart()
+	if err := m.encodeFields(e); err != nil {
+		return err
+	}
+	e.ObjEnd()
+	return nil
+}
+
+func (m *UpdateStorageDiskSpecEncryptionRequest) encodeFields(e *jx.Encoder) error {
+	if m.CryptoKeyId.IsSet() {
+		e.FieldStart("cryptoKeyId")
+		if err := m.CryptoKeyId.Value.Encode(e); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (m *UpdateStorageDiskSpecEncryptionRequest) UnmarshalJSON(b []byte) error {
+	return m.Decode(jx.DecodeBytes(b))
+}
+
+func (m *UpdateStorageDiskSpecEncryptionRequest) Decode(d *jx.Decoder) error {
+	if m == nil {
+		return conv.NewDecodeToNilError("UpdateStorageDiskSpecEncryptionRequest")
+	}
+
+	return d.ObjBytes(reserrors.PathAccumulatorErrorObjBytesFuncWrap(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "cryptoKeyId":
+			var v kms.CryptoKeyRef
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.CryptoKeyId.SetTo(v)
 			return nil
 		default:
 			return d.Skip()

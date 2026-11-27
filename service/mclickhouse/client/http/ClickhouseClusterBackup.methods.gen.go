@@ -361,6 +361,9 @@ func (c *ClickhouseClusterBackup) queryDeleteClickhouseClusterBackup(request *cl
 	if request.Purge != nil {
 		q.Add("purge", conv.BoolToString(*request.Purge))
 	}
+	if request.ValidateOnly != nil {
+		q.Add("validateOnly", conv.BoolToString(*request.ValidateOnly))
+	}
 	return q.Encode()
 }
 
@@ -532,6 +535,9 @@ func (c *ClickhouseClusterBackup) upsertClickhouseClusterBackupInvoker(ctx conte
 
 func (c *ClickhouseClusterBackup) queryUpsertClickhouseClusterBackup(request *client.UpsertClickhouseClusterBackupRequest) string {
 	q := make(url.Values)
+	if request.ValidateOnly != nil {
+		q.Add("validateOnly", conv.BoolToString(*request.ValidateOnly))
+	}
 	return q.Encode()
 }
 
@@ -627,6 +633,9 @@ func (c *ClickhouseClusterBackup) createClickhouseClusterBackupInvoker(ctx conte
 func (c *ClickhouseClusterBackup) queryCreateClickhouseClusterBackup(request *client.UpsertClickhouseClusterBackupRequest) string {
 	q := make(url.Values)
 	q.Add("createOnly", "true")
+	if request.ValidateOnly != nil {
+		q.Add("validateOnly", conv.BoolToString(*request.ValidateOnly))
+	}
 	return q.Encode()
 }
 
@@ -722,6 +731,9 @@ func (c *ClickhouseClusterBackup) updateClickhouseClusterBackupInvoker(ctx conte
 func (c *ClickhouseClusterBackup) queryUpdateClickhouseClusterBackup(request *client.UpdateClickhouseClusterBackupRequest) string {
 	q := make(url.Values)
 	q.Add("updateOnly", "true")
+	if request.ValidateOnly != nil {
+		q.Add("validateOnly", conv.BoolToString(*request.ValidateOnly))
+	}
 	return q.Encode()
 }
 

@@ -4,15 +4,19 @@ package model
 
 import (
 	"context"
+	"fmt"
+	"time"
 
 	"github.com/go-faster/jx"
 	"go.mws.cloud/go-sdk/pkg/apimodels/units/bytesize"
+	"go.mws.cloud/util-toolset/pkg/utils/consterr"
 
 	"go.mws.cloud/go-sdk/internal/conv"
 	"go.mws.cloud/go-sdk/internal/decode"
 	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	commonmodel "go.mws.cloud/go-sdk/service/common/model"
 	"go.mws.cloud/go-sdk/service/resources/references/compute"
+	"go.mws.cloud/go-sdk/service/resources/references/kms"
 )
 
 // Real OAPI model name: StorageDiskStatus
@@ -30,6 +34,8 @@ type StorageDiskStatusResponse struct {
 	// Количество операций ввода-вывода в секунду (IOPS) для диска
 	Iops *Iops              `json:"iops,omitempty" yaml:"iops,omitempty"`
 	Size *bytesize.ByteSize `json:"size,omitempty" yaml:"size,omitempty"`
+	// Способ шифрования диска
+	Encryption *StorageDiskStatusEncryptionResponse `json:"encryption,omitempty" yaml:"encryption,omitempty"`
 }
 
 func (m *StorageDiskStatusResponse) GetName() string {
@@ -130,6 +136,24 @@ func (m *StorageDiskStatusResponse) GetSizeOr(val bytesize.ByteSize) bytesize.By
 	return val
 }
 
+func (m *StorageDiskStatusResponse) GetEncryption() *StorageDiskStatusEncryptionResponse {
+	if m != nil {
+		return m.Encryption
+	}
+	return nil
+}
+
+func (m *StorageDiskStatusResponse) SetEncryption(val *StorageDiskStatusEncryptionResponse) {
+	m.Encryption = val
+}
+
+func (m *StorageDiskStatusResponse) GetEncryptionOr(val StorageDiskStatusEncryptionResponse) StorageDiskStatusEncryptionResponse {
+	if m != nil && m.Encryption != nil {
+		return *m.Encryption
+	}
+	return val
+}
+
 func (m *StorageDiskStatusResponse) Clone() *StorageDiskStatusResponse {
 	if m == nil {
 		return nil
@@ -143,6 +167,7 @@ func (m *StorageDiskStatusResponse) Clone() *StorageDiskStatusResponse {
 		clone.Iops = &cloneIops
 	}
 	clone.Size = m.Size.Clone()
+	clone.Encryption = m.Encryption.Clone()
 	return &clone
 }
 
@@ -155,7 +180,165 @@ func (m *StorageDiskStatusResponse) Parse(ctx context.Context) error {
 		return reserrors.NewPathAccumulatorError("Ref", err)
 	}
 
+	if err := m.Encryption.Parse(ctx); err != nil {
+		return reserrors.NewPathAccumulatorError("Encryption", err)
+	}
+
 	return nil
+}
+
+// Представление поля Encryption анонимного типа структуры StorageDiskStatus
+// Real OAPI model name: StorageDiskStatusEncryption
+type StorageDiskStatusEncryptionResponse struct {
+	// Идентификатор пользовательского ключа
+	CryptoKeyId *kms.CryptoKeyRef `json:"cryptoKeyId,omitempty" yaml:"cryptoKeyId,omitempty"`
+	// Версия пользовательского ключа
+	Version *int32 `json:"version,omitempty" yaml:"version,omitempty"`
+	// Состояние ключа
+	KeyActivity *StorageDiskStatusEncryptionKeyActivityResponse `json:"keyActivity,omitempty" yaml:"keyActivity,omitempty"`
+	// Время запланированного уничтожения пользовательского ключа
+	ScheduledDestructionTime *time.Time `json:"scheduledDestructionTime,omitempty" yaml:"scheduledDestructionTime,omitempty"`
+}
+
+func (m *StorageDiskStatusEncryptionResponse) GetCryptoKeyId() *kms.CryptoKeyRef {
+	if m != nil {
+		return m.CryptoKeyId
+	}
+	return nil
+}
+
+func (m *StorageDiskStatusEncryptionResponse) SetCryptoKeyId(val *kms.CryptoKeyRef) {
+	m.CryptoKeyId = val
+}
+
+func (m *StorageDiskStatusEncryptionResponse) GetCryptoKeyIdOr(val kms.CryptoKeyRef) kms.CryptoKeyRef {
+	if m != nil && m.CryptoKeyId != nil {
+		return *m.CryptoKeyId
+	}
+	return val
+}
+
+func (m *StorageDiskStatusEncryptionResponse) GetVersion() *int32 {
+	if m != nil {
+		return m.Version
+	}
+	return nil
+}
+
+func (m *StorageDiskStatusEncryptionResponse) SetVersion(val *int32) {
+	m.Version = val
+}
+
+func (m *StorageDiskStatusEncryptionResponse) GetVersionOr(val int32) int32 {
+	if m != nil && m.Version != nil {
+		return *m.Version
+	}
+	return val
+}
+
+func (m *StorageDiskStatusEncryptionResponse) GetKeyActivity() *StorageDiskStatusEncryptionKeyActivityResponse {
+	if m != nil {
+		return m.KeyActivity
+	}
+	return nil
+}
+
+func (m *StorageDiskStatusEncryptionResponse) SetKeyActivity(val *StorageDiskStatusEncryptionKeyActivityResponse) {
+	m.KeyActivity = val
+}
+
+func (m *StorageDiskStatusEncryptionResponse) GetKeyActivityOr(val StorageDiskStatusEncryptionKeyActivityResponse) StorageDiskStatusEncryptionKeyActivityResponse {
+	if m != nil && m.KeyActivity != nil {
+		return *m.KeyActivity
+	}
+	return val
+}
+
+func (m *StorageDiskStatusEncryptionResponse) GetScheduledDestructionTime() *time.Time {
+	if m != nil {
+		return m.ScheduledDestructionTime
+	}
+	return nil
+}
+
+func (m *StorageDiskStatusEncryptionResponse) SetScheduledDestructionTime(val *time.Time) {
+	m.ScheduledDestructionTime = val
+}
+
+func (m *StorageDiskStatusEncryptionResponse) GetScheduledDestructionTimeOr(val time.Time) time.Time {
+	if m != nil && m.ScheduledDestructionTime != nil {
+		return *m.ScheduledDestructionTime
+	}
+	return val
+}
+
+func (m *StorageDiskStatusEncryptionResponse) Clone() *StorageDiskStatusEncryptionResponse {
+	if m == nil {
+		return nil
+	}
+
+	clone := *m
+	clone.CryptoKeyId = m.CryptoKeyId.Clone()
+	if m.Version != nil {
+		cloneVersion := *m.Version
+		clone.Version = &cloneVersion
+	}
+	if m.KeyActivity != nil {
+		cloneKeyActivity := *m.KeyActivity
+		clone.KeyActivity = &cloneKeyActivity
+	}
+	return &clone
+}
+
+func (m *StorageDiskStatusEncryptionResponse) Parse(ctx context.Context) error {
+	if m == nil {
+		return nil
+	}
+
+	if err := m.CryptoKeyId.Parse(ctx); err != nil {
+		return reserrors.NewPathAccumulatorError("CryptoKeyId", err)
+	}
+
+	return nil
+}
+
+// Представление поля KeyActivity enum типа структуры StorageDiskStatusEncryption
+// Real OAPI model name: StorageDiskStatusEncryptionKeyActivity
+type StorageDiskStatusEncryptionKeyActivityResponse string
+
+const (
+	StorageDiskStatusEncryptionKeyActivityResponse_DISABLED                  StorageDiskStatusEncryptionKeyActivityResponse = "DISABLED"
+	StorageDiskStatusEncryptionKeyActivityResponse_SCHEDULED_FOR_DESTRUCTION StorageDiskStatusEncryptionKeyActivityResponse = "SCHEDULED_FOR_DESTRUCTION"
+	StorageDiskStatusEncryptionKeyActivityResponse_DESTROYED                 StorageDiskStatusEncryptionKeyActivityResponse = "DESTROYED"
+	StorageDiskStatusEncryptionKeyActivityResponse_ACTIVE                    StorageDiskStatusEncryptionKeyActivityResponse = "ACTIVE"
+
+	ErrUnknownStorageDiskStatusEncryptionKeyActivityResponse = consterr.Error(`unknown kind, want one of "DISABLED", "SCHEDULED_FOR_DESTRUCTION", "DESTROYED", "ACTIVE"`)
+)
+
+func NewStorageDiskStatusEncryptionKeyActivityResponse(s string) (StorageDiskStatusEncryptionKeyActivityResponse, error) {
+	v := StorageDiskStatusEncryptionKeyActivityResponse(s)
+	if !v.IsValid() {
+		return "", fmt.Errorf("%w, got %q", ErrUnknownStorageDiskStatusEncryptionKeyActivityResponse, s)
+	}
+	return v, nil
+}
+
+func (m StorageDiskStatusEncryptionKeyActivityResponse) String() string {
+	return string(m)
+}
+
+func (m StorageDiskStatusEncryptionKeyActivityResponse) IsValid() bool {
+	switch m {
+	case StorageDiskStatusEncryptionKeyActivityResponse_DISABLED:
+		return true
+	case StorageDiskStatusEncryptionKeyActivityResponse_SCHEDULED_FOR_DESTRUCTION:
+		return true
+	case StorageDiskStatusEncryptionKeyActivityResponse_DESTROYED:
+		return true
+	case StorageDiskStatusEncryptionKeyActivityResponse_ACTIVE:
+		return true
+	}
+	return false
 }
 
 // JSON methods
@@ -213,6 +396,13 @@ func (m *StorageDiskStatusResponse) encodeFields(e *jx.Encoder) error {
 	if m.Size != nil {
 		e.FieldStart("size")
 		m.Size.Encode(e)
+	}
+
+	if m.Encryption != nil {
+		e.FieldStart("encryption")
+		if err := m.Encryption.Encode(e); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -288,8 +478,152 @@ func (m *StorageDiskStatusResponse) Decode(d *jx.Decoder) error {
 
 			m.Size = &v
 			return nil
+		case "encryption":
+			if d.Next() == jx.Null {
+				return d.Null()
+			}
+
+			var v StorageDiskStatusEncryptionResponse
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.Encryption = &v
+			return nil
 		default:
 			return d.Skip()
 		}
 	}))
+}
+
+func (m StorageDiskStatusEncryptionResponse) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	if err := m.Encode(&e); err != nil {
+		return nil, err
+	}
+	return e.Bytes(), nil
+}
+
+func (m *StorageDiskStatusEncryptionResponse) Encode(e *jx.Encoder) error {
+	if m == nil {
+		e.Null()
+		return nil
+	}
+	e.ObjStart()
+	if err := m.encodeFields(e); err != nil {
+		return err
+	}
+	e.ObjEnd()
+	return nil
+}
+
+func (m *StorageDiskStatusEncryptionResponse) encodeFields(e *jx.Encoder) error {
+	if m.CryptoKeyId != nil {
+		e.FieldStart("cryptoKeyId")
+		if err := m.CryptoKeyId.Encode(e); err != nil {
+			return err
+		}
+	}
+
+	if m.Version != nil {
+		e.FieldStart("version")
+		e.Int32(*m.Version)
+	}
+
+	if m.KeyActivity != nil {
+		e.FieldStart("keyActivity")
+		if err := m.KeyActivity.Encode(e); err != nil {
+			return err
+		}
+	}
+
+	if m.ScheduledDestructionTime != nil {
+		e.FieldStart("scheduledDestructionTime")
+		conv.EncodeDateTimeUTC(e, *m.ScheduledDestructionTime)
+	}
+	return nil
+}
+
+func (m *StorageDiskStatusEncryptionResponse) UnmarshalJSON(b []byte) error {
+	return m.Decode(jx.DecodeBytes(b))
+}
+
+func (m *StorageDiskStatusEncryptionResponse) Decode(d *jx.Decoder) error {
+	if m == nil {
+		return conv.NewDecodeToNilError("StorageDiskStatusEncryptionResponse")
+	}
+
+	return d.ObjBytes(reserrors.PathAccumulatorErrorObjBytesFuncWrap(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "cryptoKeyId":
+			var v kms.CryptoKeyRef
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.CryptoKeyId = &v
+			return nil
+		case "version":
+			v, err := decode.Int32(d)
+			if err != nil {
+				return err
+			}
+
+			m.Version = &v
+			return nil
+		case "keyActivity":
+			var v StorageDiskStatusEncryptionKeyActivityResponse
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.KeyActivity = &v
+			return nil
+		case "scheduledDestructionTime":
+			v, err := decode.DateTime(d)
+			if err != nil {
+				return err
+			}
+
+			m.ScheduledDestructionTime = &v
+			return nil
+		default:
+			return d.Skip()
+		}
+	}))
+}
+
+func (m StorageDiskStatusEncryptionKeyActivityResponse) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	if err := m.Encode(&e); err != nil {
+		return nil, err
+	}
+	return e.Bytes(), nil
+}
+
+func (m *StorageDiskStatusEncryptionKeyActivityResponse) Encode(e *jx.Encoder) error {
+	if m == nil {
+		e.Null()
+		return nil
+	}
+	e.Str(string(*m))
+	return nil
+}
+
+func (m *StorageDiskStatusEncryptionKeyActivityResponse) UnmarshalJSON(b []byte) error {
+	return m.Decode(jx.DecodeBytes(b))
+}
+
+func (m *StorageDiskStatusEncryptionKeyActivityResponse) Decode(d *jx.Decoder) error {
+	if m == nil {
+		return conv.NewDecodeToNilError("StorageDiskStatusEncryptionKeyActivityResponse")
+	}
+
+	v, err := decode.StrBytes(d)
+	if err != nil {
+		return err
+	}
+
+	*m = StorageDiskStatusEncryptionKeyActivityResponse(v)
+	return nil
 }

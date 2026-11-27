@@ -26,7 +26,11 @@ type ClusterStatusResponse struct {
 	Network              *ClusterStatusNetworkResponse        `json:"network,omitempty" yaml:"network,omitempty"`
 	VersionControl       *ClusterVersionControlStatusResponse `json:"versionControl,omitempty" yaml:"versionControl,omitempty"`
 	ClusterStatus        *ClusterStatusClusterStatusResponse  `json:"clusterStatus,omitempty" yaml:"clusterStatus,omitempty"`
-	Plugins              *PluginsStatusResponse               `json:"plugins,omitempty" yaml:"plugins,omitempty"`
+	// Здоровье кластера
+	Health *ClusterHealth `json:"health,omitempty" yaml:"health,omitempty"`
+	// Детали текущего состояния кластера (статус и здоровье)
+	Conditions []ClusterConditionResponse `json:"conditions,omitempty" yaml:"conditions,omitempty"`
+	Plugins    *PluginsStatusResponse     `json:"plugins,omitempty" yaml:"plugins,omitempty"`
 	// Статус KSP для кластера
 	SecurityPosture *SecurityPostureStatusResponse `json:"securityPosture,omitempty" yaml:"securityPosture,omitempty"`
 }
@@ -94,6 +98,34 @@ func (m *ClusterStatusResponse) GetClusterStatusOr(val ClusterStatusClusterStatu
 	return val
 }
 
+func (m *ClusterStatusResponse) GetHealth() *ClusterHealth {
+	if m != nil {
+		return m.Health
+	}
+	return nil
+}
+
+func (m *ClusterStatusResponse) GetHealthOr(val ClusterHealth) ClusterHealth {
+	if m != nil && m.Health != nil {
+		return *m.Health
+	}
+	return val
+}
+
+func (m *ClusterStatusResponse) GetConditions() []ClusterConditionResponse {
+	if m != nil {
+		return m.Conditions
+	}
+	return nil
+}
+
+func (m *ClusterStatusResponse) GetConditionsOr(val []ClusterConditionResponse) []ClusterConditionResponse {
+	if m != nil && m.Conditions != nil {
+		return m.Conditions
+	}
+	return val
+}
+
 func (m *ClusterStatusResponse) GetPlugins() *PluginsStatusResponse {
 	if m != nil {
 		return m.Plugins
@@ -138,6 +170,16 @@ func (m *ClusterStatusResponse) Clone() *ClusterStatusResponse {
 	clone.Network = m.Network.Clone()
 	clone.VersionControl = m.VersionControl.Clone()
 	clone.ClusterStatus = m.ClusterStatus.Clone()
+	if m.Health != nil {
+		cloneHealth := *m.Health
+		clone.Health = &cloneHealth
+	}
+	if m.Conditions != nil {
+		clone.Conditions = make([]ClusterConditionResponse, len(m.Conditions))
+		for i, v := range m.Conditions {
+			clone.Conditions[i] = *v.Clone()
+		}
+	}
 	clone.Plugins = m.Plugins.Clone()
 	clone.SecurityPosture = m.SecurityPosture.Clone()
 
@@ -159,7 +201,7 @@ func (m *ClusterStatusResponse) Parse(ctx context.Context) error {
 // Представление поля ClusterStatus анонимного типа структуры ClusterStatus
 // Real OAPI model name: ClusterStatusClusterStatus
 type ClusterStatusClusterStatusResponse struct {
-	// Текущий статус кластера
+	// Текущий статус кластера. Отображает текущие операции, производимые над кластером
 	State   *ClusterStatusClusterStatusStateResponse `json:"state,omitempty" yaml:"state,omitempty"`
 	Message *string                                  `json:"message,omitempty" yaml:"message,omitempty"`
 }
@@ -222,15 +264,17 @@ func (m *ClusterStatusClusterStatusResponse) Clone() *ClusterStatusClusterStatus
 type ClusterStatusClusterStatusStateResponse string
 
 const (
-	ClusterStatusClusterStatusStateResponse_INIT      ClusterStatusClusterStatusStateResponse = "INIT"
-	ClusterStatusClusterStatusStateResponse_PENDING   ClusterStatusClusterStatusStateResponse = "PENDING"
-	ClusterStatusClusterStatusStateResponse_RUNNING   ClusterStatusClusterStatusStateResponse = "RUNNING"
-	ClusterStatusClusterStatusStateResponse_UPGRADING ClusterStatusClusterStatusStateResponse = "UPGRADING"
-	ClusterStatusClusterStatusStateResponse_DEGRADED  ClusterStatusClusterStatusStateResponse = "DEGRADED"
-	ClusterStatusClusterStatusStateResponse_DELETING  ClusterStatusClusterStatusStateResponse = "DELETING"
-	ClusterStatusClusterStatusStateResponse_UNKNOWN   ClusterStatusClusterStatusStateResponse = "UNKNOWN"
+	ClusterStatusClusterStatusStateResponse_INIT        ClusterStatusClusterStatusStateResponse = "INIT"
+	ClusterStatusClusterStatusStateResponse_PENDING     ClusterStatusClusterStatusStateResponse = "PENDING"
+	ClusterStatusClusterStatusStateResponse_RUNNING     ClusterStatusClusterStatusStateResponse = "RUNNING"
+	ClusterStatusClusterStatusStateResponse_UPGRADING   ClusterStatusClusterStatusStateResponse = "UPGRADING"
+	ClusterStatusClusterStatusStateResponse_DEGRADED    ClusterStatusClusterStatusStateResponse = "DEGRADED"
+	ClusterStatusClusterStatusStateResponse_DELETING    ClusterStatusClusterStatusStateResponse = "DELETING"
+	ClusterStatusClusterStatusStateResponse_UNKNOWN     ClusterStatusClusterStatusStateResponse = "UNKNOWN"
+	ClusterStatusClusterStatusStateResponse_POWERED_OFF ClusterStatusClusterStatusStateResponse = "POWERED_OFF"
+	ClusterStatusClusterStatusStateResponse_UPDATING    ClusterStatusClusterStatusStateResponse = "UPDATING"
 
-	ErrUnknownClusterStatusClusterStatusStateResponse = consterr.Error(`unknown kind, want one of "INIT", "PENDING", "RUNNING", "UPGRADING", "DEGRADED", "DELETING", "UNKNOWN"`)
+	ErrUnknownClusterStatusClusterStatusStateResponse = consterr.Error(`unknown kind, want one of "INIT", "PENDING", "RUNNING", "UPGRADING", "DEGRADED", "DELETING", "UNKNOWN", "POWERED_OFF", "UPDATING"`)
 )
 
 func NewClusterStatusClusterStatusStateResponse(s string) (ClusterStatusClusterStatusStateResponse, error) {
@@ -260,6 +304,10 @@ func (m ClusterStatusClusterStatusStateResponse) IsValid() bool {
 	case ClusterStatusClusterStatusStateResponse_DELETING:
 		return true
 	case ClusterStatusClusterStatusStateResponse_UNKNOWN:
+		return true
+	case ClusterStatusClusterStatusStateResponse_POWERED_OFF:
+		return true
+	case ClusterStatusClusterStatusStateResponse_UPDATING:
 		return true
 	}
 	return false
@@ -635,6 +683,24 @@ func (m *ClusterStatusResponse) encodeFields(e *jx.Encoder) error {
 		}
 	}
 
+	if m.Health != nil {
+		e.FieldStart("health")
+		if err := m.Health.Encode(e); err != nil {
+			return err
+		}
+	}
+
+	if m.Conditions != nil {
+		e.FieldStart("conditions")
+		e.ArrStart()
+		for _, elem := range m.Conditions {
+			if err := elem.Encode(e); err != nil {
+				return err
+			}
+		}
+		e.ArrEnd()
+	}
+
 	if m.Plugins != nil {
 		e.FieldStart("plugins")
 		if err := m.Plugins.Encode(e); err != nil {
@@ -671,10 +737,6 @@ func (m *ClusterStatusResponse) Decode(d *jx.Decoder) error {
 			m.Ready = v
 			return nil
 		case "clusterCaCertificate":
-			if d.Next() == jx.Null {
-				return d.Null()
-			}
-
 			v, err := d.Base64()
 			if err != nil {
 				return err
@@ -717,6 +779,29 @@ func (m *ClusterStatusResponse) Decode(d *jx.Decoder) error {
 			}
 
 			m.ClusterStatus = &v
+			return nil
+		case "health":
+			var v ClusterHealth
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.Health = &v
+			return nil
+		case "conditions":
+			c := make([]ClusterConditionResponse, 0)
+			if err := d.Arr(reserrors.PathAccumulatorErrorAsIndexArrFuncWrap(func(d *jx.Decoder) error {
+				var v ClusterConditionResponse
+				if err := v.Decode(d); err != nil {
+					return err
+				}
+				c = append(c, v)
+				return nil
+			})); err != nil {
+				return err
+			}
+
+			m.Conditions = c
 			return nil
 		case "plugins":
 			if d.Next() == jx.Null {
@@ -796,10 +881,6 @@ func (m *ClusterStatusClusterStatusResponse) Decode(d *jx.Decoder) error {
 	return d.ObjBytes(reserrors.PathAccumulatorErrorObjBytesFuncWrap(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
 		case "state":
-			if d.Next() == jx.Null {
-				return d.Null()
-			}
-
 			var v ClusterStatusClusterStatusStateResponse
 			if err := v.Decode(d); err != nil {
 				return err
@@ -808,10 +889,6 @@ func (m *ClusterStatusClusterStatusResponse) Decode(d *jx.Decoder) error {
 			m.State = &v
 			return nil
 		case "message":
-			if d.Next() == jx.Null {
-				return d.Null()
-			}
-
 			v, err := decode.Str(d)
 			if err != nil {
 				return err
@@ -970,10 +1047,6 @@ func (m *ClusterStatusNetworkResponse) Decode(d *jx.Decoder) error {
 			m.PrimaryEndpoint = &v
 			return nil
 		case "primaryAddress":
-			if d.Next() == jx.Null {
-				return d.Null()
-			}
-
 			var v ipaddress.IP4Address
 			if err := v.Decode(d); err != nil {
 				return err
@@ -994,10 +1067,6 @@ func (m *ClusterStatusNetworkResponse) Decode(d *jx.Decoder) error {
 			m.PublicEndpoint = &v
 			return nil
 		case "publicAddress":
-			if d.Next() == jx.Null {
-				return d.Null()
-			}
-
 			var v ipaddress.IP4Address
 			if err := v.Decode(d); err != nil {
 				return err

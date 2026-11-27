@@ -23,7 +23,7 @@ type UpdateNodeGroupSpecRequest struct {
 	// Неизменяемое поле. Можно установить значение только при создании.
 	// При обновлении значение не следует заполнять, либо оно должно совпадать с текущим.
 	Subnet optional.Optional[UpdateNodeGroupSpecSubnetRequest] `json:"subnet" yaml:"subnet"`
-	// Настройки сети группы узлов.
+	// Настройки сети группы узлов
 	Network optional.OptionalNil[UpdateNodeGroupSpecNetworkRequest] `json:"network" yaml:"network"`
 	// Тип ВМ
 	VmType optional.Optional[UpdateNodeGroupSpecVmTypeRequest] `json:"vmType" yaml:"vmType"`

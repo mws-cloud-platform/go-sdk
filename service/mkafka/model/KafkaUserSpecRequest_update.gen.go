@@ -12,7 +12,7 @@ import (
 type UpdateKafkaUserSpecRequest struct {
 	// Пароль пользователя.
 	Password optional.Optional[sensitive.Sensitive[string]] `json:"password" yaml:"password"`
-	// Роли пользователя.
+	// Глобальные роли пользователя, которые действуют на весь кластер. Чтобы назначить роль на отдельные топики, создайте привязку роли.
 	Roles optional.Optional[[]UpdateKafkaClusterRoleRequest] `json:"roles" yaml:"roles"`
 }
 

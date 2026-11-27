@@ -20,6 +20,8 @@ import (
 type KafkaClusterSpecRequest struct {
 	// Состояние кластера — включен или выключен.
 	Active *bool `json:"active,omitempty" yaml:"active,omitempty"`
+	// Политика управления топиками кластера: `MANAGED_ONLY` — управляются только топики, созданные в консоли или через MWS API/CLI; `MIXED` — пользователи с ролью `CLUSTER_ADMIN` могут создавать и управлять неуправляемыми топиками через kafka admin api.
+	TopicsManagementPolicy *TopicsManagementPolicy `json:"topicsManagementPolicy,omitempty" yaml:"topicsManagementPolicy,omitempty"`
 	// Версия продукта.
 	Version string `json:"version" yaml:"version"`
 	// Регион, которому принадлежит кластер.
@@ -52,6 +54,24 @@ func (m *KafkaClusterSpecRequest) SetActive(val *bool) {
 func (m *KafkaClusterSpecRequest) GetActiveOr(val bool) bool {
 	if m != nil && m.Active != nil {
 		return *m.Active
+	}
+	return val
+}
+
+func (m *KafkaClusterSpecRequest) GetTopicsManagementPolicy() *TopicsManagementPolicy {
+	if m != nil {
+		return m.TopicsManagementPolicy
+	}
+	return nil
+}
+
+func (m *KafkaClusterSpecRequest) SetTopicsManagementPolicy(val *TopicsManagementPolicy) {
+	m.TopicsManagementPolicy = val
+}
+
+func (m *KafkaClusterSpecRequest) GetTopicsManagementPolicyOr(val TopicsManagementPolicy) TopicsManagementPolicy {
+	if m != nil && m.TopicsManagementPolicy != nil {
+		return *m.TopicsManagementPolicy
 	}
 	return val
 }
@@ -189,6 +209,10 @@ func (m *KafkaClusterSpecRequest) Clone() *KafkaClusterSpecRequest {
 		cloneActive := *m.Active
 		clone.Active = &cloneActive
 	}
+	if m.TopicsManagementPolicy != nil {
+		cloneTopicsManagementPolicy := *m.TopicsManagementPolicy
+		clone.TopicsManagementPolicy = &cloneTopicsManagementPolicy
+	}
 	clone.Region = m.Region.Clone()
 	if m.Endpoints != nil {
 		clone.Endpoints = make([]KafkaEndpointRequest, len(m.Endpoints))
@@ -256,6 +280,13 @@ func (m *KafkaClusterSpecRequest) encodeFields(e *jx.Encoder) error {
 	if m.Active != nil {
 		e.FieldStart("active")
 		e.Bool(*m.Active)
+	}
+
+	if m.TopicsManagementPolicy != nil {
+		e.FieldStart("topicsManagementPolicy")
+		if err := m.TopicsManagementPolicy.Encode(e); err != nil {
+			return err
+		}
 	}
 
 	e.FieldStart("version")
@@ -333,6 +364,14 @@ func (m *KafkaClusterSpecRequest) Decode(d *jx.Decoder) error {
 			}
 
 			m.Active = &v
+			return nil
+		case "topicsManagementPolicy":
+			var v TopicsManagementPolicy
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.TopicsManagementPolicy = &v
 			return nil
 		case "version":
 			v, err := decode.Str(d)

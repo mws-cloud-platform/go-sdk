@@ -11,6 +11,7 @@ import (
 	"go.mws.cloud/go-sdk/internal/conv"
 	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/service/resources/references/compute"
+	"go.mws.cloud/go-sdk/service/resources/references/kms"
 )
 
 // Real OAPI model name: StorageDiskSpec
@@ -22,6 +23,8 @@ type StorageDiskSpecRequest struct {
 	DiskType *compute.DiskTypeRef `json:"diskType,omitempty" yaml:"diskType,omitempty"`
 	// Запрашиваемое пользователем значение IOPS
 	Iops *Iops `json:"iops,omitempty" yaml:"iops,omitempty"`
+	// Способ шифрования диска
+	Encryption *StorageDiskSpecEncryptionRequest `json:"encryption,omitempty" yaml:"encryption,omitempty"`
 }
 
 func (m *StorageDiskSpecRequest) GetSize() *bytesize.ByteSize {
@@ -96,6 +99,24 @@ func (m *StorageDiskSpecRequest) GetIopsOr(val Iops) Iops {
 	return val
 }
 
+func (m *StorageDiskSpecRequest) GetEncryption() *StorageDiskSpecEncryptionRequest {
+	if m != nil {
+		return m.Encryption
+	}
+	return nil
+}
+
+func (m *StorageDiskSpecRequest) SetEncryption(val *StorageDiskSpecEncryptionRequest) {
+	m.Encryption = val
+}
+
+func (m *StorageDiskSpecRequest) GetEncryptionOr(val StorageDiskSpecEncryptionRequest) StorageDiskSpecEncryptionRequest {
+	if m != nil && m.Encryption != nil {
+		return *m.Encryption
+	}
+	return val
+}
+
 func (m *StorageDiskSpecRequest) Clone() *StorageDiskSpecRequest {
 	if m == nil {
 		return nil
@@ -109,6 +130,7 @@ func (m *StorageDiskSpecRequest) Clone() *StorageDiskSpecRequest {
 		cloneIops := *m.Iops
 		clone.Iops = &cloneIops
 	}
+	clone.Encryption = m.Encryption.Clone()
 	return &clone
 }
 
@@ -123,6 +145,57 @@ func (m *StorageDiskSpecRequest) Parse(ctx context.Context) error {
 
 	if err := m.DiskType.Parse(ctx); err != nil {
 		return reserrors.NewPathAccumulatorError("DiskType", err)
+	}
+
+	if err := m.Encryption.Parse(ctx); err != nil {
+		return reserrors.NewPathAccumulatorError("Encryption", err)
+	}
+
+	return nil
+}
+
+// Представление поля Encryption анонимного типа структуры StorageDiskSpec
+// Real OAPI model name: StorageDiskSpecEncryption
+type StorageDiskSpecEncryptionRequest struct {
+	// Идентификатор пользовательского ключа
+	CryptoKeyId *kms.CryptoKeyRef `json:"cryptoKeyId,omitempty" yaml:"cryptoKeyId,omitempty"`
+}
+
+func (m *StorageDiskSpecEncryptionRequest) GetCryptoKeyId() *kms.CryptoKeyRef {
+	if m != nil {
+		return m.CryptoKeyId
+	}
+	return nil
+}
+
+func (m *StorageDiskSpecEncryptionRequest) SetCryptoKeyId(val *kms.CryptoKeyRef) {
+	m.CryptoKeyId = val
+}
+
+func (m *StorageDiskSpecEncryptionRequest) GetCryptoKeyIdOr(val kms.CryptoKeyRef) kms.CryptoKeyRef {
+	if m != nil && m.CryptoKeyId != nil {
+		return *m.CryptoKeyId
+	}
+	return val
+}
+
+func (m *StorageDiskSpecEncryptionRequest) Clone() *StorageDiskSpecEncryptionRequest {
+	if m == nil {
+		return nil
+	}
+
+	clone := *m
+	clone.CryptoKeyId = m.CryptoKeyId.Clone()
+	return &clone
+}
+
+func (m *StorageDiskSpecEncryptionRequest) Parse(ctx context.Context) error {
+	if m == nil {
+		return nil
+	}
+
+	if err := m.CryptoKeyId.Parse(ctx); err != nil {
+		return reserrors.NewPathAccumulatorError("CryptoKeyId", err)
 	}
 
 	return nil
@@ -249,6 +322,13 @@ func (m *StorageDiskSpecRequest) encodeFields(e *jx.Encoder) error {
 			return err
 		}
 	}
+
+	if m.Encryption != nil {
+		e.FieldStart("encryption")
+		if err := m.Encryption.Encode(e); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -298,6 +378,74 @@ func (m *StorageDiskSpecRequest) Decode(d *jx.Decoder) error {
 			}
 
 			m.Iops = &v
+			return nil
+		case "encryption":
+			if d.Next() == jx.Null {
+				return d.Null()
+			}
+
+			var v StorageDiskSpecEncryptionRequest
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.Encryption = &v
+			return nil
+		default:
+			return d.Skip()
+		}
+	}))
+}
+
+func (m StorageDiskSpecEncryptionRequest) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	if err := m.Encode(&e); err != nil {
+		return nil, err
+	}
+	return e.Bytes(), nil
+}
+
+func (m *StorageDiskSpecEncryptionRequest) Encode(e *jx.Encoder) error {
+	if m == nil {
+		e.Null()
+		return nil
+	}
+	e.ObjStart()
+	if err := m.encodeFields(e); err != nil {
+		return err
+	}
+	e.ObjEnd()
+	return nil
+}
+
+func (m *StorageDiskSpecEncryptionRequest) encodeFields(e *jx.Encoder) error {
+	if m.CryptoKeyId != nil {
+		e.FieldStart("cryptoKeyId")
+		if err := m.CryptoKeyId.Encode(e); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (m *StorageDiskSpecEncryptionRequest) UnmarshalJSON(b []byte) error {
+	return m.Decode(jx.DecodeBytes(b))
+}
+
+func (m *StorageDiskSpecEncryptionRequest) Decode(d *jx.Decoder) error {
+	if m == nil {
+		return conv.NewDecodeToNilError("StorageDiskSpecEncryptionRequest")
+	}
+
+	return d.ObjBytes(reserrors.PathAccumulatorErrorObjBytesFuncWrap(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "cryptoKeyId":
+			var v kms.CryptoKeyRef
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.CryptoKeyId = &v
 			return nil
 		default:
 			return d.Skip()

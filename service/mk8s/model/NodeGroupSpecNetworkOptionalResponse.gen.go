@@ -11,7 +11,7 @@ import (
 	"go.mws.cloud/go-sdk/pkg/optional"
 )
 
-// Настройки сети группы узлов.
+// Настройки сети группы узлов
 // Real OAPI model name: NodeGroupSpecNetwork
 type NodeGroupSpecNetworkOptionalResponse struct {
 	// Основной сетевой интерфейс группы узлов

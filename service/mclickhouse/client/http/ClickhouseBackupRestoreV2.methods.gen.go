@@ -101,6 +101,9 @@ func (c *ClickhouseBackupRestoreV2) restoreClickhouseBackupV2Invoker(ctx context
 
 func (c *ClickhouseBackupRestoreV2) queryRestoreClickhouseBackupV2(request *client.RestoreClickhouseBackupV2Request) string {
 	q := make(url.Values)
+	if request.ValidateOnly != nil {
+		q.Add("validateOnly", conv.BoolToString(*request.ValidateOnly))
+	}
 	return q.Encode()
 }
 
@@ -198,6 +201,9 @@ func (c *ClickhouseBackupRestoreV2) createRestoreClickhouseBackupV2Invoker(ctx c
 func (c *ClickhouseBackupRestoreV2) queryCreateRestoreClickhouseBackupV2(request *client.RestoreClickhouseBackupV2Request) string {
 	q := make(url.Values)
 	q.Add("createOnly", "true")
+	if request.ValidateOnly != nil {
+		q.Add("validateOnly", conv.BoolToString(*request.ValidateOnly))
+	}
 	return q.Encode()
 }
 
@@ -295,6 +301,9 @@ func (c *ClickhouseBackupRestoreV2) updateRestoreClickhouseBackupV2Invoker(ctx c
 func (c *ClickhouseBackupRestoreV2) queryUpdateRestoreClickhouseBackupV2(request *client.UpdateRestoreClickhouseBackupV2Request) string {
 	q := make(url.Values)
 	q.Add("updateOnly", "true")
+	if request.ValidateOnly != nil {
+		q.Add("validateOnly", conv.BoolToString(*request.ValidateOnly))
+	}
 	return q.Encode()
 }
 

@@ -26,7 +26,7 @@ func TestClickhouseClusterCoordinatorInstanceResourceResponseMarshalling(t *test
 
 func initClickhouseClusterCoordinatorInstanceResourceResponse() model.ClickhouseClusterCoordinatorInstanceResourceResponse {
 	var v model.ClickhouseClusterCoordinatorInstanceResourceResponse
-	v.Id = mclickhouse.NewMustClickhouseClusterCoordinatorInstanceID("projectID", "u", "npf26ou85t", "d8w2odx")
+	v.Id = mclickhouse.NewMustClickhouseClusterCoordinatorInstanceID("projectID", "b", "e8r8zi", "fkioer50vs2")
 	v.Zone = rm.NewMustZoneRef("zoneID")
 	return v
 }

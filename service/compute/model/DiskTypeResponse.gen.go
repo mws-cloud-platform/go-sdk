@@ -22,6 +22,8 @@ type DiskTypeResponse struct {
 	Metadata *commonmodel.CommonTypedResourceMetadataResponse `json:"metadata,omitempty" yaml:"metadata,omitempty"`
 	// Спецификация типа глобального диска
 	Spec DiskTypeSpecResponse `json:"spec" yaml:"spec"`
+	// Статус глобального типа диска
+	Status *DiskTypeStatusResponse `json:"status,omitempty" yaml:"status,omitempty"`
 }
 
 func (m *DiskTypeResponse) GetKind() *string {
@@ -71,6 +73,24 @@ func (m *DiskTypeResponse) SetSpec(val DiskTypeSpecResponse) {
 	m.Spec = val
 }
 
+func (m *DiskTypeResponse) GetStatus() *DiskTypeStatusResponse {
+	if m != nil {
+		return m.Status
+	}
+	return nil
+}
+
+func (m *DiskTypeResponse) SetStatus(val *DiskTypeStatusResponse) {
+	m.Status = val
+}
+
+func (m *DiskTypeResponse) GetStatusOr(val DiskTypeStatusResponse) DiskTypeStatusResponse {
+	if m != nil && m.Status != nil {
+		return *m.Status
+	}
+	return val
+}
+
 func (m *DiskTypeResponse) Clone() *DiskTypeResponse {
 	if m == nil {
 		return nil
@@ -83,6 +103,7 @@ func (m *DiskTypeResponse) Clone() *DiskTypeResponse {
 	}
 	clone.Metadata = m.Metadata.Clone()
 	clone.Spec = *m.Spec.Clone()
+	clone.Status = m.Status.Clone()
 	return &clone
 }
 
@@ -138,6 +159,13 @@ func (m *DiskTypeResponse) encodeFields(e *jx.Encoder) error {
 	if err := m.Spec.Encode(e); err != nil {
 		return err
 	}
+
+	if m.Status != nil {
+		e.FieldStart("status")
+		if err := m.Status.Encode(e); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -179,6 +207,18 @@ func (m *DiskTypeResponse) Decode(d *jx.Decoder) error {
 			}
 
 			m.Spec = v
+			return nil
+		case "status":
+			if d.Next() == jx.Null {
+				return d.Null()
+			}
+
+			var v DiskTypeStatusResponse
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.Status = &v
 			return nil
 		default:
 			return d.Skip()

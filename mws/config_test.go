@@ -20,9 +20,10 @@ func TestLoadConfig(t *testing.T) {
 		{
 			name: "default",
 			expected: &mws.Config{
-				BaseEndpoint: "https://api.mwsapis.ru",
-				Zone:         "ru-central1-a",
-				Timeout:      5 * time.Second,
+				BaseEndpoint:     "https://api.mwsapis.ru",
+				Zone:             "ru-central1-a",
+				Timeout:          5 * time.Second,
+				RetryMaxAttempts: 3,
 			},
 		},
 		{
@@ -46,6 +47,7 @@ func TestLoadConfig(t *testing.T) {
 				Token:                           "my-token",
 				ServiceAccountAuthorizedKeyPath: "/path/to/key.json",
 				Timeout:                         time.Minute,
+				RetryMaxAttempts:                3,
 				LogLevel:                        "debug",
 				TraceEnabled:                    true,
 			},

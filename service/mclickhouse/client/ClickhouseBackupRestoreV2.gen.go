@@ -39,6 +39,8 @@ type RestoreClickhouseBackupV2Request struct {
 	Cluster string // path: "cluster"
 	// Имя резервной копии.
 	Backup string // path: "backup"
+	// Dry run позволяет выполнить все проверки для выполнения операции, но не выполнять саму операцию.
+	ValidateOnly *bool // query: "validateOnly"
 	// Параметры восстановления из резервной копии
 	Body *model.ClickhouseClusterRestoreV2Request // body
 }
@@ -66,6 +68,8 @@ type UpdateRestoreClickhouseBackupV2Request struct {
 	Cluster string // path: "cluster"
 	// Имя резервной копии.
 	Backup string // path: "backup"
+	// Dry run позволяет выполнить все проверки для выполнения операции, но не выполнять саму операцию.
+	ValidateOnly *bool // query: "validateOnly"
 	// Параметры восстановления из резервной копии
 	Body *model.UpdateClickhouseClusterRestoreV2Request // body
 }

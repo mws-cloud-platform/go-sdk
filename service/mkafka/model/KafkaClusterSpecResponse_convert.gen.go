@@ -12,6 +12,7 @@ func KafkaClusterSpecRequestToResponse(request *KafkaClusterSpecRequest) (*Kafka
 	}
 	var response KafkaClusterSpecResponse
 	response.Active = request.Active
+	response.TopicsManagementPolicy = request.TopicsManagementPolicy
 	response.Version = request.Version
 	response.Region = request.Region
 	for _, e := range request.Endpoints {

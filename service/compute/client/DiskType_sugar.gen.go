@@ -5,7 +5,10 @@ package client
 import (
 	"context"
 
+	"go.mws.cloud/util-toolset/pkg/utils/ptr"
+
 	mwserrors "go.mws.cloud/go-sdk/mws/errors"
+	"go.mws.cloud/go-sdk/mws/wait"
 	"go.mws.cloud/go-sdk/service/compute/model"
 )
 
@@ -50,13 +53,24 @@ func (x *DiskTypeSugared) respHandlerListDiskTypes(resp *ListDiskTypesResponse) 
 // GetDiskType позволяет получить информацию о типе диска.
 //
 // Путь: GET /compute/v1/diskTypes/{type}
-func (x *DiskTypeSugared) GetDiskType(ctx context.Context, request GetDiskTypeRequest) (*model.DiskTypeResponse, error) {
+func (x *DiskTypeSugared) GetDiskType(ctx context.Context, request GetDiskTypeRequest, opts ...Option) (*model.DiskTypeResponse, error) {
+	config := newConfig(opts...)
+
 	resp, err := x.impl.GetDiskType(ctx, request)
 	if err != nil {
 		return nil, err
 	}
 
-	return x.respHandlerGetDiskType(resp)
+	sugaredResponse, err := x.respHandlerGetDiskType(resp)
+	if err != nil {
+		return nil, err
+	}
+
+	if !config.wait {
+		return sugaredResponse, nil
+	}
+
+	return x.waitGetDiskType(ctx, request, config.waitOptions...)
 }
 
 func (x *DiskTypeSugared) respHandlerGetDiskType(resp *GetDiskTypeResponse) (*model.DiskTypeResponse, error) {
@@ -69,4 +83,14 @@ func (x *DiskTypeSugared) respHandlerGetDiskType(resp *GetDiskTypeResponse) (*mo
 	}
 
 	return nil, mwserrors.NewAPIError(resp.Code, mwserrors.Unknown, "unexpected result")
+}
+
+func (x *DiskTypeSugared) waitGetDiskType(ctx context.Context, request GetDiskTypeRequest, opts ...wait.WaiterOption) (*model.DiskTypeResponse, error) {
+	callback := func(ctx context.Context) (*model.DiskTypeResponse, bool, error) {
+		response, err := x.GetDiskType(ctx, request)
+		stop := string(ptr.Get(response.GetStatus().GetReady()).GetState()) != "PROCESSING"
+		return response, stop, err
+	}
+	waiter := wait.NewWaiter(callback, opts...)
+	return waiter.Wait(ctx)
 }

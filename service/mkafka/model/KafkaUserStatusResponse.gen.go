@@ -3,6 +3,9 @@
 package model
 
 import (
+	"context"
+	"fmt"
+
 	"github.com/go-faster/jx"
 
 	"go.mws.cloud/go-sdk/internal/conv"
@@ -13,6 +16,8 @@ import (
 // Real OAPI model name: KafkaUserStatus
 type KafkaUserStatusResponse struct {
 	commonmodel.ResourceStatusResponse `yaml:"-,inline"`
+	// Привязки ролей пользователя, включая привязки глобальных ролей из `spec.roles`.
+	RoleBindings []KafkaUserRoleBindingStatusResponse `json:"roleBindings,omitempty" yaml:"roleBindings,omitempty"`
 }
 
 func (m *KafkaUserStatusResponse) GetReady() commonmodel.ResourceStatusReadyResponse {
@@ -22,6 +27,20 @@ func (m *KafkaUserStatusResponse) GetReady() commonmodel.ResourceStatusReadyResp
 	return commonmodel.ResourceStatusReadyResponse{}
 }
 
+func (m *KafkaUserStatusResponse) GetRoleBindings() []KafkaUserRoleBindingStatusResponse {
+	if m != nil {
+		return m.RoleBindings
+	}
+	return nil
+}
+
+func (m *KafkaUserStatusResponse) GetRoleBindingsOr(val []KafkaUserRoleBindingStatusResponse) []KafkaUserRoleBindingStatusResponse {
+	if m != nil && m.RoleBindings != nil {
+		return m.RoleBindings
+	}
+	return val
+}
+
 func (m *KafkaUserStatusResponse) Clone() *KafkaUserStatusResponse {
 	if m == nil {
 		return nil
@@ -29,7 +48,28 @@ func (m *KafkaUserStatusResponse) Clone() *KafkaUserStatusResponse {
 
 	clone := *m
 	clone.ResourceStatusResponse = *m.ResourceStatusResponse.Clone()
+	if m.RoleBindings != nil {
+		clone.RoleBindings = make([]KafkaUserRoleBindingStatusResponse, len(m.RoleBindings))
+		for i, v := range m.RoleBindings {
+			clone.RoleBindings[i] = *v.Clone()
+		}
+	}
+
 	return &clone
+}
+
+func (m *KafkaUserStatusResponse) Parse(ctx context.Context) error {
+	if m == nil {
+		return nil
+	}
+
+	for index := range m.RoleBindings {
+		if err := m.RoleBindings[index].Parse(ctx); err != nil {
+			return reserrors.NewPathAccumulatorError("RoleBindings"+fmt.Sprint("[", index, "]"), err)
+		}
+	}
+
+	return nil
 }
 
 // JSON methods
@@ -60,6 +100,16 @@ func (m *KafkaUserStatusResponse) encodeFields(e *jx.Encoder) error {
 	if err := m.Ready.Encode(e); err != nil {
 		return err
 	}
+	if m.RoleBindings != nil {
+		e.FieldStart("roleBindings")
+		e.ArrStart()
+		for _, elem := range m.RoleBindings {
+			if err := elem.Encode(e); err != nil {
+				return err
+			}
+		}
+		e.ArrEnd()
+	}
 	return nil
 }
 
@@ -81,6 +131,21 @@ func (m *KafkaUserStatusResponse) Decode(d *jx.Decoder) error {
 			}
 
 			m.Ready = v
+			return nil
+		case "roleBindings":
+			c := make([]KafkaUserRoleBindingStatusResponse, 0)
+			if err := d.Arr(reserrors.PathAccumulatorErrorAsIndexArrFuncWrap(func(d *jx.Decoder) error {
+				var v KafkaUserRoleBindingStatusResponse
+				if err := v.Decode(d); err != nil {
+					return err
+				}
+				c = append(c, v)
+				return nil
+			})); err != nil {
+				return err
+			}
+
+			m.RoleBindings = c
 			return nil
 		default:
 			return d.Skip()

@@ -5,6 +5,7 @@ package metastore
 import (
 	"context"
 	"fmt"
+	"regexp"
 
 	"github.com/go-faster/jx"
 
@@ -18,9 +19,11 @@ import (
 )
 
 var (
-	IcebergCatalogRefTemplate = resparsers.Template{
+	IcebergCatalogCatalogValidatePattern = regexp.MustCompile(`^[^/]+$`)
+	IcebergCatalogRefTemplate            = resparsers.Template{
 		{
 			Value:       "catalog",
+			Pattern:     IcebergCatalogCatalogValidatePattern,
 			IsConstant:  false,
 			SearchAfter: false,
 		},
@@ -53,6 +56,9 @@ func NewIcebergCatalogID(project, catalog string) (IcebergCatalogID, error) {
 	}
 	if project == "" {
 		return IcebergCatalogID{}, reserrors.NewFieldIsEmptyError("project")
+	}
+	if match := IcebergCatalogCatalogValidatePattern.Match([]byte(catalog)); !match {
+		return IcebergCatalogID{}, fmt.Errorf("%w %s: %s", resparsers.ErrPatternMatches, "catalog", catalog)
 	}
 	m := IcebergCatalogID{
 		catalog: catalog,
@@ -221,17 +227,13 @@ func (m *IcebergCatalogID) parse() error {
 }
 
 func NewIcebergCatalogRef(project, catalog string) (IcebergCatalogRef, error) {
-	if catalog == "" {
-		return IcebergCatalogRef{}, reserrors.NewFieldIsEmptyError("catalog")
+	id, err := NewIcebergCatalogID(project, catalog)
+	if err != nil {
+		return IcebergCatalogRef{}, err
 	}
-	if project == "" {
-		return IcebergCatalogRef{}, reserrors.NewFieldIsEmptyError("project")
-	}
+
 	m := IcebergCatalogRef{
-		id: IcebergCatalogID{
-			catalog: catalog,
-			project: project,
-		},
+		id: id,
 	}
 	m.id.path = m.absolutePath()
 	return m, nil

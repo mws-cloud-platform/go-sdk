@@ -331,6 +331,7 @@ type UpsertMk8sClusterResponse struct {
 	Response412 *commonmodel.ApiError
 	Response422 *commonmodel.ApiError
 	Response500 *commonmodel.ApiError
+	Response503 *commonmodel.ApiError
 
 	errorWrapper func(err error) error
 }
@@ -365,6 +366,9 @@ func (m *UpsertMk8sClusterResponse) GetErr() (err error) {
 	}
 	if m.Response500 != nil {
 		return mwsinternalerrors.WrapAPIGenError(m.Code, m.Response500)
+	}
+	if m.Response503 != nil {
+		return mwsinternalerrors.WrapAPIGenError(m.Code, m.Response503)
 	}
 	return nil
 }

@@ -17,6 +17,8 @@ import (
 type UpdateKafkaClusterSpecRequest struct {
 	// Состояние кластера — включен или выключен.
 	Active optional.Optional[bool] `json:"active" yaml:"active"`
+	// Политика управления топиками кластера: `MANAGED_ONLY` — управляются только топики, созданные в консоли или через MWS API/CLI; `MIXED` — пользователи с ролью `CLUSTER_ADMIN` могут создавать и управлять неуправляемыми топиками через kafka admin api.
+	TopicsManagementPolicy optional.Optional[TopicsManagementPolicy] `json:"topicsManagementPolicy" yaml:"topicsManagementPolicy"`
 	// Версия продукта.
 	Version optional.Optional[string] `json:"version" yaml:"version"`
 	// Регион, которому принадлежит кластер.
@@ -42,6 +44,9 @@ func (m *KafkaClusterSpecRequest) AsUpdateModel() UpdateKafkaClusterSpecRequest 
 	var u UpdateKafkaClusterSpecRequest
 	if m.Active != nil {
 		u.Active = optional.NewOptional(m.GetActiveOr(false))
+	}
+	if m.TopicsManagementPolicy != nil {
+		u.TopicsManagementPolicy = optional.NewOptional(m.GetTopicsManagementPolicyOr(""))
 	}
 	u.Version = optional.NewOptional(m.GetVersion())
 	if m.Region != nil {
@@ -79,6 +84,7 @@ func (m *KafkaClusterSpecRequest) Diff(src *KafkaClusterSpecRequest) UpdateKafka
 	upd := UpdateKafkaClusterSpecRequest{}
 	if !nilDiffers {
 		upd.Active = m.diffActive(src)
+		upd.TopicsManagementPolicy = m.diffTopicsManagementPolicy(src)
 		upd.Version = m.diffVersion(src)
 		upd.Region = m.diffRegion(src)
 		upd.Endpoints = m.diffEndpoints(src)
@@ -99,6 +105,9 @@ func (m *KafkaClusterSpecRequest) WithChanges(u UpdateKafkaClusterSpecRequest) K
 
 	if u.Active.IsSet() {
 		out.Active = new(u.Active.Value)
+	}
+	if u.TopicsManagementPolicy.IsSet() {
+		out.TopicsManagementPolicy = new(u.TopicsManagementPolicy.Value)
 	}
 	if u.Version.IsSet() {
 		out.Version = u.Version.Value
@@ -136,6 +145,7 @@ func (m *KafkaClusterSpecRequest) WithChanges(u UpdateKafkaClusterSpecRequest) K
 // HasChanges returns true if any field has Set == true
 func (m UpdateKafkaClusterSpecRequest) HasChanges() bool {
 	return m.Active.Set ||
+		m.TopicsManagementPolicy.Set ||
 		m.Version.Set ||
 		m.Region.Set ||
 		m.Endpoints.Set ||
@@ -177,6 +187,11 @@ func (m *UpdateKafkaClusterSpecRequest) Parse(ctx context.Context) error {
 func (m *KafkaClusterSpecRequest) diffActive(src *KafkaClusterSpecRequest) optional.Optional[bool] {
 	nilDiffers := src != nil && m == nil
 	return commonclient.DiffPrimitiveNonRequired(src.GetActive(), m.GetActive(), nilDiffers)
+}
+
+func (m *KafkaClusterSpecRequest) diffTopicsManagementPolicy(src *KafkaClusterSpecRequest) optional.Optional[TopicsManagementPolicy] {
+	nilDiffers := src != nil && m == nil
+	return commonclient.DiffPrimitiveNonRequired(src.GetTopicsManagementPolicy(), m.GetTopicsManagementPolicy(), nilDiffers)
 }
 
 func (m *KafkaClusterSpecRequest) diffVersion(src *KafkaClusterSpecRequest) optional.Optional[string] {

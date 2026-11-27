@@ -5,6 +5,7 @@ package metastore
 import (
 	"context"
 	"fmt"
+	"regexp"
 
 	"github.com/go-faster/jx"
 
@@ -18,9 +19,13 @@ import (
 )
 
 var (
-	IcebergViewRefTemplate = resparsers.Template{
+	IcebergViewViewValidatePattern      = regexp.MustCompile(`^[^/]+$`)
+	IcebergViewNamespaceValidatePattern = regexp.MustCompile(`^[^/]+$`)
+	IcebergViewCatalogValidatePattern   = regexp.MustCompile(`^[^/]+$`)
+	IcebergViewRefTemplate              = resparsers.Template{
 		{
 			Value:       "view",
+			Pattern:     IcebergViewViewValidatePattern,
 			IsConstant:  false,
 			SearchAfter: false,
 		},
@@ -31,6 +36,7 @@ var (
 		},
 		{
 			Value:       "namespace",
+			Pattern:     IcebergViewNamespaceValidatePattern,
 			IsConstant:  false,
 			SearchAfter: true,
 		},
@@ -41,6 +47,7 @@ var (
 		},
 		{
 			Value:       "catalog",
+			Pattern:     IcebergViewCatalogValidatePattern,
 			IsConstant:  false,
 			SearchAfter: true,
 		},
@@ -79,6 +86,15 @@ func NewIcebergViewID(project, catalog, namespace, view string) (IcebergViewID, 
 	}
 	if project == "" {
 		return IcebergViewID{}, reserrors.NewFieldIsEmptyError("project")
+	}
+	if match := IcebergViewViewValidatePattern.Match([]byte(view)); !match {
+		return IcebergViewID{}, fmt.Errorf("%w %s: %s", resparsers.ErrPatternMatches, "view", view)
+	}
+	if match := IcebergViewNamespaceValidatePattern.Match([]byte(namespace)); !match {
+		return IcebergViewID{}, fmt.Errorf("%w %s: %s", resparsers.ErrPatternMatches, "namespace", namespace)
+	}
+	if match := IcebergViewCatalogValidatePattern.Match([]byte(catalog)); !match {
+		return IcebergViewID{}, fmt.Errorf("%w %s: %s", resparsers.ErrPatternMatches, "catalog", catalog)
 	}
 	m := IcebergViewID{
 		view:      view,
@@ -267,25 +283,13 @@ func (m *IcebergViewID) parse() error {
 }
 
 func NewIcebergViewRef(project, catalog, namespace, view string) (IcebergViewRef, error) {
-	if view == "" {
-		return IcebergViewRef{}, reserrors.NewFieldIsEmptyError("view")
+	id, err := NewIcebergViewID(project, catalog, namespace, view)
+	if err != nil {
+		return IcebergViewRef{}, err
 	}
-	if namespace == "" {
-		return IcebergViewRef{}, reserrors.NewFieldIsEmptyError("namespace")
-	}
-	if catalog == "" {
-		return IcebergViewRef{}, reserrors.NewFieldIsEmptyError("catalog")
-	}
-	if project == "" {
-		return IcebergViewRef{}, reserrors.NewFieldIsEmptyError("project")
-	}
+
 	m := IcebergViewRef{
-		id: IcebergViewID{
-			view:      view,
-			namespace: namespace,
-			catalog:   catalog,
-			project:   project,
-		},
+		id: id,
 	}
 	m.id.path = m.absolutePath()
 	return m, nil

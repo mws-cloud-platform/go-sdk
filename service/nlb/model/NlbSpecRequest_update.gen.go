@@ -14,9 +14,6 @@ import (
 
 type UpdateNlbSpecRequest struct {
 	// Конфигурация IP-адреса, на котором балансировщик будет принимать запросы.
-	//
-	// Неизменяемое поле. Можно установить значение только при создании.
-	// При обновлении значение не следует заполнять, либо оно должно совпадать с текущим.
 	Listener optional.Optional[UpdateNlbListenerRequest] `json:"listener" yaml:"listener"`
 	// Правила балансировки нагрузки. Сочетание протокола и порта (поле protoPort) в каждом правиле должно быть уникальным в рамках одного балансировщика.
 	Rules optional.Optional[[]UpdateNlbRuleRequest] `json:"rules" yaml:"rules"`

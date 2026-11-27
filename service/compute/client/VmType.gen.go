@@ -25,6 +25,11 @@ type VmType interface {
 type ListVmTypesRequest struct {
 	// Токен авторизации IAM
 	Authorization sensitive.Sensitive[string] // header: "Authorization"
+	// Если задано имя проекта, то в ответе будут возвращены все типы ВМ, доступные в рамках данного проекта, включая скрытые из общего каталога.
+	// Если у пользователя нет доступа к проекту, будет возвращена ошибка `403`.
+	// Если имя проекта не задано, то будет возвращен список типов ВМ, доступных в общем каталоге.
+	// Задать для типа ВМ доступность в рамках проекта можно при помощи параметра `spec.availability.allowedProjects`.
+	Project *string // query: "project"
 	// Максимальное количество объектов, которые клиент готов принять. Сервис определяет значение по умолчанию и верхнюю границу
 	PageSize *int // query: "pageSize"
 	// Строка, из предыдущего ответа на аналогичный запрос, для получения следующей страницы с объектами. Не задано для получения первой страницы
@@ -42,6 +47,17 @@ type ListVmTypesRequest struct {
 
 func (m *ListVmTypesRequest) SetAuthorization(authorization sensitive.Sensitive[string]) {
 	m.Authorization = authorization
+}
+
+func (m ListVmTypesRequest) GetProject() string {
+	if m.Project == nil {
+		return ""
+	}
+	return *m.Project
+}
+
+func (m *ListVmTypesRequest) SetProject(project string) {
+	m.Project = &project
 }
 
 func (m ListVmTypesRequest) WithPageToken(token *string) ListVmTypesRequest {

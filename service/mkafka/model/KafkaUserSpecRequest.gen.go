@@ -16,7 +16,7 @@ import (
 type KafkaUserSpecRequest struct {
 	// Пароль пользователя.
 	Password sensitive.Sensitive[string] `json:"password" yaml:"password"`
-	// Роли пользователя.
+	// Глобальные роли пользователя, которые действуют на весь кластер. Чтобы назначить роль на отдельные топики, создайте привязку роли.
 	Roles []KafkaClusterRoleRequest `json:"roles" yaml:"roles"`
 }
 

@@ -10,7 +10,7 @@ import (
 	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 )
 
-// Настройки сети группы узлов.
+// Настройки сети группы узлов
 // Real OAPI model name: NodeGroupSpecNetwork
 type NodeGroupSpecNetworkRequest struct {
 	// Основной сетевой интерфейс группы узлов

@@ -26,7 +26,7 @@ func TestClickhouseClusterInstanceResourceResponseMarshalling(t *testing.T) {
 
 func initClickhouseClusterInstanceResourceResponse() model.ClickhouseClusterInstanceResourceResponse {
 	var v model.ClickhouseClusterInstanceResourceResponse
-	v.Id = mclickhouse.NewMustClickhouseClusterShardInstanceID("projectID", "c", "b", "tht1xig")
+	v.Id = mclickhouse.NewMustClickhouseClusterShardInstanceID("projectID", "z4mi2ohymooy", "sw3g3g4qzzb6", "n")
 	v.Zone = rm.NewMustZoneRef("zoneID")
 	return v
 }

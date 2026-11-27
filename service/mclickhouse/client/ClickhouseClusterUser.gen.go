@@ -122,6 +122,8 @@ type UpdateClickhouseClusterUserRequest struct {
 	Cluster string // path: "cluster"
 	// Пользователь кластера
 	User string // path: "user"
+	// Dry run позволяет выполнить все проверки для выполнения операции, но не выполнять саму операцию.
+	ValidateOnly *bool // query: "validateOnly"
 	// Данные для создания или изменения пользователя кластера ClickHouse
 	Body model.ClickhouseClusterUserRequest // body
 }
@@ -149,6 +151,8 @@ type UpdateUpdateClickhouseClusterUserRequest struct {
 	Cluster string // path: "cluster"
 	// Пользователь кластера
 	User string // path: "user"
+	// Dry run позволяет выполнить все проверки для выполнения операции, но не выполнять саму операцию.
+	ValidateOnly *bool // query: "validateOnly"
 	// Данные для создания или изменения пользователя кластера ClickHouse
 	Body model.UpdateClickhouseClusterUserRequest // body
 }

@@ -15,7 +15,9 @@ import (
 
 // Real OAPI model name: EventSourceSpec
 type EventSourceSpecResponse struct {
-	Project      *rm.ProjectRef       `json:"project,omitempty" yaml:"project,omitempty"`
+	// Источник событий: проект
+	Project *rm.ProjectRef `json:"project,omitempty" yaml:"project,omitempty"`
+	// Источник событий: организация
 	Organization *org.OrganizationRef `json:"organization,omitempty" yaml:"organization,omitempty"`
 }
 

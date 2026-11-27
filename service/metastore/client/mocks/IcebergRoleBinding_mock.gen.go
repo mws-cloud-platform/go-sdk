@@ -35,6 +35,8 @@ func (m *MockIcebergRoleBinding) EXPECT() *MockIcebergRoleBindingMockRecorder {
 }
 
 // CreateIcebergRoleBinding mocks base method.
+//
+// Deprecated: Используйте upsertIcebergCatalogRoleBinding, upsertIcebergNamespaceRoleBinding, upsertIcebergTableRoleBinding или upsertIcebergViewRoleBinding
 func (m *MockIcebergRoleBinding) CreateIcebergRoleBinding(arg0 context.Context, arg1 client.UpsertIcebergRoleBindingRequest) (*client.UpsertIcebergRoleBindingResponse, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "CreateIcebergRoleBinding", arg0, arg1)
@@ -44,12 +46,16 @@ func (m *MockIcebergRoleBinding) CreateIcebergRoleBinding(arg0 context.Context, 
 }
 
 // CreateIcebergRoleBinding indicates an expected call of CreateIcebergRoleBinding.
+//
+// Deprecated: Используйте upsertIcebergCatalogRoleBinding, upsertIcebergNamespaceRoleBinding, upsertIcebergTableRoleBinding или upsertIcebergViewRoleBinding
 func (mr *MockIcebergRoleBindingMockRecorder) CreateIcebergRoleBinding(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateIcebergRoleBinding", reflect.TypeOf((*MockIcebergRoleBinding)(nil).CreateIcebergRoleBinding), arg0, arg1)
 }
 
 // DeleteIcebergRoleBinding mocks base method.
+//
+// Deprecated: Используйте deleteIcebergCatalogRoleBinding, deleteIcebergNamespaceRoleBinding, deleteIcebergTableRoleBinding или deleteIcebergViewRoleBinding
 func (m *MockIcebergRoleBinding) DeleteIcebergRoleBinding(arg0 context.Context, arg1 client.DeleteIcebergRoleBindingRequest) (*client.DeleteIcebergRoleBindingResponse, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "DeleteIcebergRoleBinding", arg0, arg1)
@@ -59,12 +65,16 @@ func (m *MockIcebergRoleBinding) DeleteIcebergRoleBinding(arg0 context.Context, 
 }
 
 // DeleteIcebergRoleBinding indicates an expected call of DeleteIcebergRoleBinding.
+//
+// Deprecated: Используйте deleteIcebergCatalogRoleBinding, deleteIcebergNamespaceRoleBinding, deleteIcebergTableRoleBinding или deleteIcebergViewRoleBinding
 func (mr *MockIcebergRoleBindingMockRecorder) DeleteIcebergRoleBinding(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteIcebergRoleBinding", reflect.TypeOf((*MockIcebergRoleBinding)(nil).DeleteIcebergRoleBinding), arg0, arg1)
 }
 
 // GetIcebergRoleBinding mocks base method.
+//
+// Deprecated: Используйте getIcebergCatalogRoleBinding, getIcebergNamespaceRoleBinding, getIcebergTableRoleBinding или getIcebergViewRoleBinding
 func (m *MockIcebergRoleBinding) GetIcebergRoleBinding(arg0 context.Context, arg1 client.GetIcebergRoleBindingRequest) (*client.GetIcebergRoleBindingResponse, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetIcebergRoleBinding", arg0, arg1)
@@ -74,6 +84,8 @@ func (m *MockIcebergRoleBinding) GetIcebergRoleBinding(arg0 context.Context, arg
 }
 
 // GetIcebergRoleBinding indicates an expected call of GetIcebergRoleBinding.
+//
+// Deprecated: Используйте getIcebergCatalogRoleBinding, getIcebergNamespaceRoleBinding, getIcebergTableRoleBinding или getIcebergViewRoleBinding
 func (mr *MockIcebergRoleBindingMockRecorder) GetIcebergRoleBinding(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetIcebergRoleBinding", reflect.TypeOf((*MockIcebergRoleBinding)(nil).GetIcebergRoleBinding), arg0, arg1)
@@ -95,6 +107,8 @@ func (mr *MockIcebergRoleBindingMockRecorder) ListIcebergRoleBindings(arg0, arg1
 }
 
 // UpdateIcebergRoleBinding mocks base method.
+//
+// Deprecated: Используйте upsertIcebergCatalogRoleBinding, upsertIcebergNamespaceRoleBinding, upsertIcebergTableRoleBinding или upsertIcebergViewRoleBinding
 func (m *MockIcebergRoleBinding) UpdateIcebergRoleBinding(arg0 context.Context, arg1 client.UpdateIcebergRoleBindingRequest) (*client.UpsertIcebergRoleBindingResponse, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "UpdateIcebergRoleBinding", arg0, arg1)
@@ -104,12 +118,16 @@ func (m *MockIcebergRoleBinding) UpdateIcebergRoleBinding(arg0 context.Context, 
 }
 
 // UpdateIcebergRoleBinding indicates an expected call of UpdateIcebergRoleBinding.
+//
+// Deprecated: Используйте upsertIcebergCatalogRoleBinding, upsertIcebergNamespaceRoleBinding, upsertIcebergTableRoleBinding или upsertIcebergViewRoleBinding
 func (mr *MockIcebergRoleBindingMockRecorder) UpdateIcebergRoleBinding(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateIcebergRoleBinding", reflect.TypeOf((*MockIcebergRoleBinding)(nil).UpdateIcebergRoleBinding), arg0, arg1)
 }
 
 // UpsertIcebergRoleBinding mocks base method.
+//
+// Deprecated: Используйте upsertIcebergCatalogRoleBinding, upsertIcebergNamespaceRoleBinding, upsertIcebergTableRoleBinding или upsertIcebergViewRoleBinding
 func (m *MockIcebergRoleBinding) UpsertIcebergRoleBinding(arg0 context.Context, arg1 client.UpsertIcebergRoleBindingRequest) (*client.UpsertIcebergRoleBindingResponse, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "UpsertIcebergRoleBinding", arg0, arg1)
@@ -119,6 +137,8 @@ func (m *MockIcebergRoleBinding) UpsertIcebergRoleBinding(arg0 context.Context, 
 }
 
 // UpsertIcebergRoleBinding indicates an expected call of UpsertIcebergRoleBinding.
+//
+// Deprecated: Используйте upsertIcebergCatalogRoleBinding, upsertIcebergNamespaceRoleBinding, upsertIcebergTableRoleBinding или upsertIcebergViewRoleBinding
 func (mr *MockIcebergRoleBindingMockRecorder) UpsertIcebergRoleBinding(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpsertIcebergRoleBinding", reflect.TypeOf((*MockIcebergRoleBinding)(nil).UpsertIcebergRoleBinding), arg0, arg1)

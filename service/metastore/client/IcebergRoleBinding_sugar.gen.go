@@ -51,6 +51,7 @@ func (x *IcebergRoleBindingSugared) respHandlerListIcebergRoleBindings(resp *Lis
 	return nil, mwserrors.NewAPIError(resp.Code, mwserrors.Unknown, "unexpected result")
 }
 
+// Deprecated: Используйте deleteIcebergCatalogRoleBinding, deleteIcebergNamespaceRoleBinding, deleteIcebergTableRoleBinding или deleteIcebergViewRoleBinding.
 // DeleteIcebergRoleBinding удаляет привязку роли, которая предоставляет разрешения субъекту для ресурсов Iceberg-каталога.
 //
 // Путь: DELETE /metastore/v1/projects/{project}/icebergRoleBindings/{roleBinding}
@@ -99,6 +100,7 @@ func (x *IcebergRoleBindingSugared) waitDeleteIcebergRoleBinding(ctx context.Con
 	return err
 }
 
+// Deprecated: Используйте getIcebergCatalogRoleBinding, getIcebergNamespaceRoleBinding, getIcebergTableRoleBinding или getIcebergViewRoleBinding.
 // GetIcebergRoleBinding возвращает привязку роли (метаданные и поля `subject`, `role`, `resource` в `spec`) по имени.
 // Имя задаётся пользователем, должно соответствовать шаблону имени привязки роли в IAM и может быть получено из ответа метода «Получить список привязок ролей для ресурсов Iceberg».
 //
@@ -145,6 +147,7 @@ func (x *IcebergRoleBindingSugared) waitGetIcebergRoleBinding(ctx context.Contex
 	return waiter.Wait(ctx)
 }
 
+// Deprecated: Используйте upsertIcebergCatalogRoleBinding, upsertIcebergNamespaceRoleBinding, upsertIcebergTableRoleBinding или upsertIcebergViewRoleBinding.
 // UpsertIcebergRoleBinding создает или обновляет привязку роли, которая предоставляет разрешения субъекту для ресурсов Iceberg-каталога (каталоги, пространства имен, таблицы, представления).
 //
 // Путь: POST /metastore/v1/projects/{project}/icebergRoleBindings/{roleBinding}
@@ -194,6 +197,7 @@ func (x *IcebergRoleBindingSugared) waitUpsertIcebergRoleBinding(ctx context.Con
 	return waiter.Wait(ctx)
 }
 
+// Deprecated: Используйте upsertIcebergCatalogRoleBinding, upsertIcebergNamespaceRoleBinding, upsertIcebergTableRoleBinding или upsertIcebergViewRoleBinding.
 // CreateIcebergRoleBinding создает или обновляет привязку роли, которая предоставляет разрешения субъекту для ресурсов Iceberg-каталога (каталоги, пространства имен, таблицы, представления).
 // Данный метод не описан в OpenAPI-спецификации, он был сгенерирован на основе операции upsert, для удобства.
 //
@@ -218,6 +222,7 @@ func (x *IcebergRoleBindingSugared) CreateIcebergRoleBinding(ctx context.Context
 	return x.waitUpsertIcebergRoleBinding(ctx, request.getIcebergRoleBindingRequest(), config.waitOptions...)
 }
 
+// Deprecated: Используйте upsertIcebergCatalogRoleBinding, upsertIcebergNamespaceRoleBinding, upsertIcebergTableRoleBinding или upsertIcebergViewRoleBinding.
 // UpdateIcebergRoleBinding создает или обновляет привязку роли, которая предоставляет разрешения субъекту для ресурсов Iceberg-каталога (каталоги, пространства имен, таблицы, представления).
 // Данный метод не описан в OpenAPI-спецификации, он был сгенерирован на основе операции upsert, для удобства.
 //

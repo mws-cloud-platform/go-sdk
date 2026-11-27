@@ -16,6 +16,8 @@ const (
 	DefaultZone = "ru-central1-a"
 	// DefaultTimeout is a default HTTP client request timeout.
 	DefaultTimeout = 5 * time.Second
+	// DefaultRetryMaxAttempts is the default maximum number of request attempts.
+	DefaultRetryMaxAttempts = 3
 
 	BaseEndpointEnv                    = "MWS_BASE_ENDPOINT"
 	ProjectEnv                         = "MWS_PROJECT"
@@ -23,6 +25,7 @@ const (
 	TokenEnv                           = "MWS_TOKEN"
 	ServiceAccountAuthorizedKeyPathEnv = "MWS_SERVICE_ACCOUNT_AUTHORIZED_KEY_PATH"
 	TimeoutEnv                         = "MWS_TIMEOUT"
+	RetryMaxAttemptsEnv                = "MWS_RETRY_MAX_ATTEMPTS"
 	LogLevelEnv                        = "MWS_LOG_LEVEL"
 	TraceEnabledEnv                    = "MWS_TRACE_ENABLED"
 )
@@ -50,6 +53,10 @@ type Config struct {
 	// HTTP client request timeout. Can be specified using the `MWS_TIMEOUT`
 	// environment variable.
 	Timeout time.Duration `yaml:"timeout,omitempty"`
+	// RetryMaxAttempts limits attempts for retriable requests. Non-positive
+	// values use the default. Can be specified using the `MWS_RETRY_MAX_ATTEMPTS`
+	// environment variable.
+	RetryMaxAttempts int `yaml:"retry_max_attempts,omitempty"`
 	// Log level for the SDK. Can be specified using the `MWS_LOG_LEVEL`
 	// environment variable.
 	LogLevel string `yaml:"log_level,omitempty"`
@@ -76,6 +83,14 @@ func LoadConfig(opts ...LoadConfigOption) (config *Config, err error) {
 		}
 	}
 
+	retryMaxAttempts := DefaultRetryMaxAttempts
+	if v, ok := o.env.LookupEnv(RetryMaxAttemptsEnv); ok {
+		retryMaxAttempts, err = strconv.Atoi(v)
+		if err != nil {
+			return nil, fmt.Errorf("parse %q: %w", RetryMaxAttemptsEnv, err)
+		}
+	}
+
 	traceEnabled := false
 	if v, ok := o.env.LookupEnv(TraceEnabledEnv); ok {
 		traceEnabled, err = strconv.ParseBool(v)
@@ -91,6 +106,7 @@ func LoadConfig(opts ...LoadConfigOption) (config *Config, err error) {
 		Token:                           o.env.Getenv(TokenEnv),
 		ServiceAccountAuthorizedKeyPath: o.env.Getenv(ServiceAccountAuthorizedKeyPathEnv),
 		Timeout:                         timeout,
+		RetryMaxAttempts:                retryMaxAttempts,
 		LogLevel:                        o.env.Getenv(LogLevelEnv),
 		TraceEnabled:                    traceEnabled,
 	}, nil

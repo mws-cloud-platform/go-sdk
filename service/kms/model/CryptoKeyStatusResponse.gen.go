@@ -25,6 +25,9 @@ type CryptoKeyStatusResponse struct {
 	// Этот раздел присутствует только в том случае, если ключ запланирован к уничтожению
 	// или уже уничтожен.
 	Destruction *CryptoKeyStatusDestructionResponse `json:"destruction,omitempty" yaml:"destruction,omitempty"`
+	// Характеристики криптографического алгоритма ключа (тип и назначение).
+	// Определяются алгоритмом `spec.defaultAlgorithm` и не меняются в течение жизни ключа.
+	Algorithm *CryptoKeyStatusAlgorithmResponse `json:"algorithm,omitempty" yaml:"algorithm,omitempty"`
 }
 
 func (m *CryptoKeyStatusResponse) GetReady() commonmodel.ResourceStatusReadyResponse {
@@ -62,6 +65,20 @@ func (m *CryptoKeyStatusResponse) GetDestructionOr(val CryptoKeyStatusDestructio
 	return val
 }
 
+func (m *CryptoKeyStatusResponse) GetAlgorithm() *CryptoKeyStatusAlgorithmResponse {
+	if m != nil {
+		return m.Algorithm
+	}
+	return nil
+}
+
+func (m *CryptoKeyStatusResponse) GetAlgorithmOr(val CryptoKeyStatusAlgorithmResponse) CryptoKeyStatusAlgorithmResponse {
+	if m != nil && m.Algorithm != nil {
+		return *m.Algorithm
+	}
+	return val
+}
+
 func (m *CryptoKeyStatusResponse) Clone() *CryptoKeyStatusResponse {
 	if m == nil {
 		return nil
@@ -71,6 +88,7 @@ func (m *CryptoKeyStatusResponse) Clone() *CryptoKeyStatusResponse {
 	clone.ResourceStatusResponse = *m.ResourceStatusResponse.Clone()
 	clone.Rotation = m.Rotation.Clone()
 	clone.Destruction = m.Destruction.Clone()
+	clone.Algorithm = m.Algorithm.Clone()
 
 	return &clone
 }
@@ -85,6 +103,74 @@ func (m *CryptoKeyStatusResponse) Parse(ctx context.Context) error {
 	}
 
 	return nil
+}
+
+// Представление поля Algorithm анонимного типа структуры CryptoKeyStatus
+// Real OAPI model name: CryptoKeyStatusAlgorithm
+type CryptoKeyStatusAlgorithmResponse struct {
+	// Тип криптографического алгоритма ключа.
+	// Возможные значения:
+	// - `SYMMETRIC`: симметричный алгоритм — один секретный ключ для шифрования и расшифрования
+	// - `ASYMMETRIC`: асимметричный алгоритм — пара из открытого и закрытого ключей (public и private)
+	Type *CryptoKeyAlgorithmType `json:"type,omitempty" yaml:"type,omitempty"`
+	// Назначение криптографического алгоритма ключа — какие криптографические операции разрешены с ключом.
+	// Возможные значения:
+	// - `ENCRYPT_DECRYPT`: шифрование и расшифрование
+	// - `SIGN_VERIFY`: создание и проверка цифровой подписи
+	Purpose *CryptoKeyAlgorithmPurpose `json:"purpose,omitempty" yaml:"purpose,omitempty"`
+}
+
+func (m *CryptoKeyStatusAlgorithmResponse) GetType() *CryptoKeyAlgorithmType {
+	if m != nil {
+		return m.Type
+	}
+	return nil
+}
+
+func (m *CryptoKeyStatusAlgorithmResponse) SetType(val *CryptoKeyAlgorithmType) {
+	m.Type = val
+}
+
+func (m *CryptoKeyStatusAlgorithmResponse) GetTypeOr(val CryptoKeyAlgorithmType) CryptoKeyAlgorithmType {
+	if m != nil && m.Type != nil {
+		return *m.Type
+	}
+	return val
+}
+
+func (m *CryptoKeyStatusAlgorithmResponse) GetPurpose() *CryptoKeyAlgorithmPurpose {
+	if m != nil {
+		return m.Purpose
+	}
+	return nil
+}
+
+func (m *CryptoKeyStatusAlgorithmResponse) SetPurpose(val *CryptoKeyAlgorithmPurpose) {
+	m.Purpose = val
+}
+
+func (m *CryptoKeyStatusAlgorithmResponse) GetPurposeOr(val CryptoKeyAlgorithmPurpose) CryptoKeyAlgorithmPurpose {
+	if m != nil && m.Purpose != nil {
+		return *m.Purpose
+	}
+	return val
+}
+
+func (m *CryptoKeyStatusAlgorithmResponse) Clone() *CryptoKeyStatusAlgorithmResponse {
+	if m == nil {
+		return nil
+	}
+
+	clone := *m
+	if m.Type != nil {
+		cloneType := *m.Type
+		clone.Type = &cloneType
+	}
+	if m.Purpose != nil {
+		clonePurpose := *m.Purpose
+		clone.Purpose = &clonePurpose
+	}
+	return &clone
 }
 
 // Представление поля Destruction анонимного типа структуры CryptoKeyStatus
@@ -358,6 +444,13 @@ func (m *CryptoKeyStatusResponse) encodeFields(e *jx.Encoder) error {
 			return err
 		}
 	}
+
+	if m.Algorithm != nil {
+		e.FieldStart("algorithm")
+		if err := m.Algorithm.Encode(e); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -403,6 +496,89 @@ func (m *CryptoKeyStatusResponse) Decode(d *jx.Decoder) error {
 			}
 
 			m.Destruction = &v
+			return nil
+		case "algorithm":
+			if d.Next() == jx.Null {
+				return d.Null()
+			}
+
+			var v CryptoKeyStatusAlgorithmResponse
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.Algorithm = &v
+			return nil
+		default:
+			return d.Skip()
+		}
+	}))
+}
+
+func (m CryptoKeyStatusAlgorithmResponse) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	if err := m.Encode(&e); err != nil {
+		return nil, err
+	}
+	return e.Bytes(), nil
+}
+
+func (m *CryptoKeyStatusAlgorithmResponse) Encode(e *jx.Encoder) error {
+	if m == nil {
+		e.Null()
+		return nil
+	}
+	e.ObjStart()
+	if err := m.encodeFields(e); err != nil {
+		return err
+	}
+	e.ObjEnd()
+	return nil
+}
+
+func (m *CryptoKeyStatusAlgorithmResponse) encodeFields(e *jx.Encoder) error {
+	if m.Type != nil {
+		e.FieldStart("type")
+		if err := m.Type.Encode(e); err != nil {
+			return err
+		}
+	}
+
+	if m.Purpose != nil {
+		e.FieldStart("purpose")
+		if err := m.Purpose.Encode(e); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (m *CryptoKeyStatusAlgorithmResponse) UnmarshalJSON(b []byte) error {
+	return m.Decode(jx.DecodeBytes(b))
+}
+
+func (m *CryptoKeyStatusAlgorithmResponse) Decode(d *jx.Decoder) error {
+	if m == nil {
+		return conv.NewDecodeToNilError("CryptoKeyStatusAlgorithmResponse")
+	}
+
+	return d.ObjBytes(reserrors.PathAccumulatorErrorObjBytesFuncWrap(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "type":
+			var v CryptoKeyAlgorithmType
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.Type = &v
+			return nil
+		case "purpose":
+			var v CryptoKeyAlgorithmPurpose
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.Purpose = &v
 			return nil
 		default:
 			return d.Skip()

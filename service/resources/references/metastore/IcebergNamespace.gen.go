@@ -5,6 +5,7 @@ package metastore
 import (
 	"context"
 	"fmt"
+	"regexp"
 
 	"github.com/go-faster/jx"
 
@@ -18,9 +19,12 @@ import (
 )
 
 var (
-	IcebergNamespaceRefTemplate = resparsers.Template{
+	IcebergNamespaceNamespaceValidatePattern = regexp.MustCompile(`^[^/]+$`)
+	IcebergNamespaceCatalogValidatePattern   = regexp.MustCompile(`^[^/]+$`)
+	IcebergNamespaceRefTemplate              = resparsers.Template{
 		{
 			Value:       "namespace",
+			Pattern:     IcebergNamespaceNamespaceValidatePattern,
 			IsConstant:  false,
 			SearchAfter: false,
 		},
@@ -31,6 +35,7 @@ var (
 		},
 		{
 			Value:       "catalog",
+			Pattern:     IcebergNamespaceCatalogValidatePattern,
 			IsConstant:  false,
 			SearchAfter: true,
 		},
@@ -66,6 +71,12 @@ func NewIcebergNamespaceID(project, catalog, namespace string) (IcebergNamespace
 	}
 	if project == "" {
 		return IcebergNamespaceID{}, reserrors.NewFieldIsEmptyError("project")
+	}
+	if match := IcebergNamespaceNamespaceValidatePattern.Match([]byte(namespace)); !match {
+		return IcebergNamespaceID{}, fmt.Errorf("%w %s: %s", resparsers.ErrPatternMatches, "namespace", namespace)
+	}
+	if match := IcebergNamespaceCatalogValidatePattern.Match([]byte(catalog)); !match {
+		return IcebergNamespaceID{}, fmt.Errorf("%w %s: %s", resparsers.ErrPatternMatches, "catalog", catalog)
 	}
 	m := IcebergNamespaceID{
 		namespace: namespace,
@@ -244,21 +255,13 @@ func (m *IcebergNamespaceID) parse() error {
 }
 
 func NewIcebergNamespaceRef(project, catalog, namespace string) (IcebergNamespaceRef, error) {
-	if namespace == "" {
-		return IcebergNamespaceRef{}, reserrors.NewFieldIsEmptyError("namespace")
+	id, err := NewIcebergNamespaceID(project, catalog, namespace)
+	if err != nil {
+		return IcebergNamespaceRef{}, err
 	}
-	if catalog == "" {
-		return IcebergNamespaceRef{}, reserrors.NewFieldIsEmptyError("catalog")
-	}
-	if project == "" {
-		return IcebergNamespaceRef{}, reserrors.NewFieldIsEmptyError("project")
-	}
+
 	m := IcebergNamespaceRef{
-		id: IcebergNamespaceID{
-			namespace: namespace,
-			catalog:   catalog,
-			project:   project,
-		},
+		id: id,
 	}
 	m.id.path = m.absolutePath()
 	return m, nil

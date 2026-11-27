@@ -136,10 +136,42 @@ func WithServiceAccountAuthorizedKey(v iam.ServiceAccountAuthorizedKey) LoadSDKO
 	}
 }
 
-// WithCredentials sets the credentials provider.
+// WithVMServiceAccount uses credentials for the service account attached to the
+// current Compute VM. It overrides default credentials selection, including an
+// authorized key or token. [WithCredentials] takes precedence over this option.
+func WithVMServiceAccount() LoadSDKOption {
+	return func(o *loadSDKOptions) {
+		o.vmServiceAccount = true
+	}
+}
+
+// WithCredentials sets the credentials provider, overriding default credentials
+// selection. The SDK closes the provider if it implements [credentials.Closer].
 func WithCredentials(provider credentials.Provider) LoadSDKOption {
 	return func(c *loadSDKOptions) {
 		c.credentials = provider
+	}
+}
+
+// WithCredentialsCache sets the cache for SDK-created service account and VM
+// credentials providers. A nil cache uses the provider's default in-memory cache.
+// The caller owns the supplied cache. This option does not affect a provider
+// passed to [WithCredentials] or the impersonation cache.
+func WithCredentialsCache(cache credentials.Cache) LoadSDKOption {
+	return func(o *loadSDKOptions) {
+		o.credentialsCache = cache
+	}
+}
+
+// WithImpersonation enables service account impersonation over the
+// selected credentials, including a provider passed to [WithCredentials]. The
+// target service account or chain is taken from the request context; see
+// [iam.WithServiceAccount] and [iam.WithImpersonationChain]. Without this option
+// SDK uses the base credentials and ignores the target in the context. [Load]
+// resolves the IAM endpoint and returns an error if it cannot be resolved.
+func WithImpersonation() LoadSDKOption {
+	return func(o *loadSDKOptions) {
+		o.impersonation = true
 	}
 }
 
@@ -160,6 +192,10 @@ type loadSDKOptions struct {
 	serviceEndpointResolver     endpoints.ServiceEndpointResolver
 	serviceAccountAuthorizedKey *iam.ServiceAccountAuthorizedKey
 	credentials                 credentials.Provider
+	vmServiceAccount            bool
+	credentialsCache            credentials.Cache
+	impersonation               bool
+	iamClientConfig             *commonclient.Config
 }
 
 func newLoadSDKOptions() *loadSDKOptions {
@@ -173,7 +209,7 @@ func (o *loadSDKOptions) build(ctx context.Context) (*SDK, error) {
 	sdk := &SDK{}
 	o.setOpts(sdk)
 	if err := o.setDefaults(ctx, sdk); err != nil {
-		return nil, err
+		return nil, errors.Join(err, sdk.Close(context.WithoutCancel(ctx)))
 	}
 	return sdk, nil
 }
@@ -217,6 +253,7 @@ func (o *loadSDKOptions) setDefaults(ctx context.Context, sdk *SDK) (err error) 
 	if !sdk.traceEnabled {
 		sdk.traceEnabled = o.config.TraceEnabled
 	}
+	sdk.retryMaxAttempts = o.config.RetryMaxAttempts
 	if sdk.logger == nil {
 		sdk.logger, err = o.buildLogger(o.config.LogLevel)
 		if err != nil {
@@ -238,10 +275,21 @@ func (o *loadSDKOptions) setDefaults(ctx context.Context, sdk *SDK) (err error) 
 	if sdk.serviceEndpointResolver == nil {
 		sdk.serviceEndpointResolver = o.buildServiceEndpointResolver(sdk.logger, sdk.client)
 	}
+	return o.setCredentials(ctx, sdk)
+}
+
+func (o *loadSDKOptions) setCredentials(ctx context.Context, sdk *SDK) (err error) {
 	if sdk.credentials == nil {
 		if sdk.credentials, err = o.buildCredentials(ctx, sdk); err != nil {
 			return fmt.Errorf("build credentials: %w", err)
 		}
+	}
+	if o.impersonation {
+		provider, err := o.buildImpersonateProvider(ctx, sdk)
+		if err != nil {
+			return fmt.Errorf("build impersonate provider: %w", err)
+		}
+		sdk.credentials = provider
 	}
 	return nil
 }
@@ -304,6 +352,8 @@ func (o *loadSDKOptions) getUserAgent() string {
 
 func (o *loadSDKOptions) buildCredentials(ctx context.Context, sdk *SDK) (credentials.Provider, error) {
 	switch {
+	case o.vmServiceAccount:
+		return o.buildVMServiceAccountCredentials(sdk), nil
 	case o.serviceAccountAuthorizedKey != nil:
 		return o.buildServiceAccountAuthorizedKeyCredentials(ctx, sdk, *o.serviceAccountAuthorizedKey)
 	case o.config.Token != "":
@@ -328,25 +378,55 @@ func (o *loadSDKOptions) buildServiceAccountAuthorizedKeyCredentials(
 	sdk *SDK,
 	key iam.ServiceAccountAuthorizedKey,
 ) (credentials.Provider, error) {
-	endpoint, err := sdk.serviceEndpointResolver.Resolve(ctx, "iam")
+	config, err := o.buildIAMClientConfig(ctx, sdk)
 	if err != nil {
-		return nil, fmt.Errorf("resolve iam service endpoint: %w", err)
-	}
-
-	config, err := commonclient.NewClientConfig(string(endpoint), commonclient.WithHTTPClient(sdk.client))
-	if err != nil {
-		return nil, fmt.Errorf("create iam client config: %w", err)
+		return nil, err
 	}
 
 	tokenIssuer := iamclient.NewIssueServiceAccountToken(*config)
 	return credentials.NewServiceAccountProvider(key, tokenIssuer,
 		credentials.WithServiceAccountProviderLogger(sdk.logger),
+		credentials.WithServiceAccountProviderCache(o.credentialsCache),
 	), nil
+}
+
+func (o *loadSDKOptions) buildImpersonateProvider(ctx context.Context, sdk *SDK) (credentials.Provider, error) {
+	config, err := o.buildIAMClientConfig(ctx, sdk)
+	if err != nil {
+		return nil, err
+	}
+
+	return credentials.NewServiceAccountImpersonateProvider(sdk.credentials, iamclient.NewIssueServiceAccountToken(*config),
+		credentials.WithServiceAccountImpersonateProviderLogger(sdk.logger),
+	), nil
+}
+
+// buildIAMClientConfig resolves IAM once per Load: a service account key with
+// impersonation needs the same client config twice.
+func (o *loadSDKOptions) buildIAMClientConfig(ctx context.Context, sdk *SDK) (*commonclient.Config, error) {
+	if o.iamClientConfig != nil {
+		return o.iamClientConfig, nil
+	}
+
+	endpoint, err := sdk.serviceEndpointResolver.Resolve(ctx, "iam")
+	if err != nil {
+		return nil, fmt.Errorf("resolve iam service endpoint: %w", err)
+	}
+
+	o.iamClientConfig, err = commonclient.NewClientConfig(string(endpoint), commonclient.WithHTTPClient(sdk.client))
+	if err != nil {
+		return nil, fmt.Errorf("create iam client config: %w", err)
+	}
+
+	return o.iamClientConfig, nil
 }
 
 func (o *loadSDKOptions) buildVMServiceAccountCredentials(sdk *SDK) credentials.Provider {
 	metadataProvider := imds.NewClient(sdk.client, o.env)
-	return credentials.NewVMServiceAccountProvider(metadataProvider, credentials.WithVMServiceAccountProviderLogger(sdk.logger))
+	return credentials.NewVMServiceAccountProvider(metadataProvider,
+		credentials.WithVMServiceAccountProviderLogger(sdk.logger),
+		credentials.WithVMServiceAccountProviderCache(o.credentialsCache),
+	)
 }
 
 func (o *loadSDKOptions) buildServiceEndpointResolver(logger *zap.Logger, client HTTPClient) endpoints.ServiceEndpointResolver {

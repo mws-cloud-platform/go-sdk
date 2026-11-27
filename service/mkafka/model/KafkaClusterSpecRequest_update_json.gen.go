@@ -39,6 +39,13 @@ func (m *UpdateKafkaClusterSpecRequest) encodeFields(e *jx.Encoder) error {
 		e.Bool(m.Active.Value)
 	}
 
+	if m.TopicsManagementPolicy.IsSet() {
+		e.FieldStart("topicsManagementPolicy")
+		if err := m.TopicsManagementPolicy.Value.Encode(e); err != nil {
+			return err
+		}
+	}
+
 	if m.Version.IsSet() {
 		e.FieldStart("version")
 		e.Str(m.Version.Value)
@@ -127,6 +134,14 @@ func (m *UpdateKafkaClusterSpecRequest) Decode(d *jx.Decoder) error {
 			}
 
 			m.Active.SetTo(v)
+			return nil
+		case "topicsManagementPolicy":
+			var v TopicsManagementPolicy
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.TopicsManagementPolicy.SetTo(v)
 			return nil
 		case "version":
 			v, err := decode.Str(d)

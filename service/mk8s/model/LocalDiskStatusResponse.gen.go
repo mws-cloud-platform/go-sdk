@@ -11,7 +11,7 @@ import (
 	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 )
 
-// Статус локального диска. Все поля read-only.
+// Статус локального диска. Все поля read-only
 // Real OAPI model name: LocalDiskStatus
 type LocalDiskStatusResponse struct {
 	// Уникальное имя диска в рамках виртуальной машины

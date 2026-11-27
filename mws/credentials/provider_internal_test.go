@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
-	"go.uber.org/zap"
 
 	"go.mws.cloud/go-sdk/pkg/clock/fakeclock"
 )
@@ -25,11 +24,12 @@ func TestProvider_do(t *testing.T) {
 	}
 
 	for _, testCase := range []struct {
-		name             string
-		credentialsCache *Credentials
-		mockFunc         func() (Credentials, error)
-		expectedCreds    Credentials
-		expectedError    bool
+		name              string
+		credentialsCache  *Credentials
+		mockFunc          func() (Credentials, error)
+		expectedCreds     Credentials
+		expectedError     bool
+		expectedFuncCalls int
 	}{
 		{
 			name:             "cache hit, valid credentials",
@@ -47,8 +47,9 @@ func TestProvider_do(t *testing.T) {
 			mockFunc: func() (Credentials, error) {
 				return Credentials{}, fmt.Errorf("service failed")
 			},
-			expectedCreds: expiringCreds,
-			expectedError: false,
+			expectedCreds:     expiringCreds,
+			expectedError:     false,
+			expectedFuncCalls: 1,
 		},
 		{
 			name:             "credentials has expired, cache hit, service error",
@@ -56,22 +57,25 @@ func TestProvider_do(t *testing.T) {
 			mockFunc: func() (Credentials, error) {
 				return Credentials{}, fmt.Errorf("service failed")
 			},
-			expectedError: true,
+			expectedError:     true,
+			expectedFuncCalls: 1,
 		},
 		{
 			name: "cache miss, service ok",
 			mockFunc: func() (Credentials, error) {
 				return actualCreds, nil
 			},
-			expectedCreds: actualCreds,
-			expectedError: false,
+			expectedCreds:     actualCreds,
+			expectedError:     false,
+			expectedFuncCalls: 1,
 		},
 		{
 			name: "cache miss, service error",
 			mockFunc: func() (Credentials, error) {
 				return Credentials{}, fmt.Errorf("service failed")
 			},
-			expectedError: true,
+			expectedError:     true,
+			expectedFuncCalls: 1,
 		},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
@@ -83,12 +87,14 @@ func TestProvider_do(t *testing.T) {
 				require.NoError(t, err)
 			}
 
-			p := &provider{
-				clock:  cl,
-				logger: zap.NewNop(),
-				cache:  cache,
-			}
-			creds, err := p.do(key, testCase.mockFunc)
+			p := newProviderWithClock(cl)
+			p.cache = cache
+			var funcCalls int
+			creds, err := p.do(key, func() (Credentials, error) {
+				funcCalls++
+				return testCase.mockFunc()
+			})
+			require.Equal(t, testCase.expectedFuncCalls, funcCalls)
 			if testCase.expectedError {
 				require.Error(t, err)
 				return

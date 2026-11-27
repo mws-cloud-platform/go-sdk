@@ -55,6 +55,11 @@ type ListCryptoKeyRoleBindingsRequest struct {
 	// Для фильтрации используется ограниченная реализация AIP-160 (https://google.aip.dev/160).
 	// Она включает в себя операции =, !=, OR, AND и (), фильтрацию свойств вложенных объектов и wildcard-поиск подстрок
 	Filter *string // query: "filter"
+	// Строка сортировки.
+	// Для сортировки используется реализация AIP-132 (https://google.aip.dev/132#ordering).
+	// Указывается перечислением полей с направлением сортировки (asc, desc) через запятую.
+	// По умолчанию используется сортировка по возрастанию (asc)
+	OrderBy *string // query: "orderBy"
 }
 
 func (m *ListCryptoKeyRoleBindingsRequest) SetAuthorization(authorization sensitive.Sensitive[string]) {

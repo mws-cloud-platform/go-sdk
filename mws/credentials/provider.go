@@ -22,8 +22,12 @@ type provider struct {
 }
 
 func newProvider() *provider {
+	return newProviderWithClock(clock.NewReal())
+}
+
+func newProviderWithClock(cl clock.Clock) *provider {
 	return &provider{
-		clock:                clock.NewReal(),
+		clock:                cl,
 		logger:               zap.NewNop(),
 		tokenExpirationDelta: DefaultTokenExpirationDelta,
 		closeCache:           func(context.Context) error { return nil },

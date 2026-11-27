@@ -101,6 +101,9 @@ func (c *CryptoKeyRoleBinding) queryListCryptoKeyRoleBindings(request *client.Li
 	if request.Filter != nil {
 		q.Add("filter", conv.StringToString(*request.Filter))
 	}
+	if request.OrderBy != nil {
+		q.Add("orderBy", conv.StringToString(*request.OrderBy))
+	}
 	return q.Encode()
 }
 

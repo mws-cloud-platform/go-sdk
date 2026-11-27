@@ -1,0 +1,1 @@
+{"level":"WARN","message":"request completed with client error","http_req_host":"example.com","http_req_method":"GET","http_req_url":"http://example.com/clientError","request_id":"request-id","http_req_idempt":"idempotency-key","http_req_duration":0.128,"http_resp_code":400,"http_resp_proto":"HTTP/1.1","http_resp_status":"Bad Request","http_resp_size":-1}

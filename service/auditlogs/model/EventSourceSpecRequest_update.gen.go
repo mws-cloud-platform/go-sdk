@@ -13,7 +13,9 @@ import (
 )
 
 type UpdateEventSourceSpecRequest struct {
-	Project      optional.Optional[rm.ProjectRef]       `json:"project" yaml:"project"`
+	// Источник событий: проект
+	Project optional.Optional[rm.ProjectRef] `json:"project" yaml:"project"`
+	// Источник событий: организация
 	Organization optional.Optional[org.OrganizationRef] `json:"organization" yaml:"organization"`
 }
 

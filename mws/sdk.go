@@ -40,6 +40,7 @@ type SDK struct {
 	client                  HTTPClient
 	clientCancel            func()
 	retryer                 retry.Retryer
+	retryMaxAttempts        int
 	serviceEndpointResolver endpoints.ServiceEndpointResolver
 	credentials             credentials.Provider
 }
@@ -93,7 +94,10 @@ func (s *SDK) ClientOptions() []commonclient.Option {
 			commonclient.IdempotencyKeyInjector,
 			commonclient.DefaultsInjector(s.defaultProject, s.defaultZone),
 			authinterceptor.New(s.credentials),
-			retryinterceptor.New(retryinterceptor.WithRetryer(s.retryer)),
+			retryinterceptor.New(
+				retryinterceptor.WithRetryer(s.retryer),
+				retryinterceptor.WithMaxAttempts(s.retryMaxAttempts),
+			),
 			loginterceptor.New(s.logger.Named("client"), s.logInterceptorOpts()...),
 			traceinterceptor.New(traceinterceptor.WithTracer(s.tracerProvider.Tracer(traceinterceptor.DefaultName))),
 			commonclient.ErrorWrapper,
@@ -114,7 +118,9 @@ func (s *SDK) ClientOptions() []commonclient.Option {
 // can pass your own [HTTPClient] using [WithHTTPClient] and manage
 // [http.Transport] lifecycle yourself.
 func (s *SDK) Close(ctx context.Context) error {
-	s.clientCancel()
+	if s.clientCancel != nil {
+		s.clientCancel()
+	}
 	if c, ok := s.client.(closeIdler); ok {
 		c.CloseIdleConnections()
 	}

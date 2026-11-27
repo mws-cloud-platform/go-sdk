@@ -455,6 +455,23 @@ func decodeUpsertMk8sNodeGroupResponse(resp *http.Response) (*client.UpsertMk8sN
 			_, _ = io.Copy(io.Discard, resp.Body)
 			return nil, clienterrors.InvalidContentType(ct)
 		}
+	case 503:
+		switch ct {
+		case "application/json":
+			result := &client.UpsertMk8sNodeGroupResponse{
+				Code:        resp.StatusCode,
+				Response503: &commonmodel.ApiError{},
+			}
+
+			if err = devpclient.ReadJSON(resp.Body, result.Response503); err != nil {
+				return nil, clienterrors.NewDecodeBodyError(ct, err)
+			}
+
+			return result, nil
+		default:
+			_, _ = io.Copy(io.Discard, resp.Body)
+			return nil, clienterrors.InvalidContentType(ct)
+		}
 	default:
 		data, err := io.ReadAll(resp.Body)
 		return nil, errors.Join(err, clienterrors.UnexpectedStatusCodeWithData(resp.StatusCode, data))

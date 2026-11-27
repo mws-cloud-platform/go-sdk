@@ -20,7 +20,7 @@ import (
 type NodeGroupSpecRequest struct {
 	Zone   string                     `json:"zone" yaml:"zone"`
 	Subnet NodeGroupSpecSubnetRequest `json:"subnet" yaml:"subnet"`
-	// Настройки сети группы узлов.
+	// Настройки сети группы узлов
 	Network *NodeGroupSpecNetworkRequest `json:"network,omitempty" yaml:"network,omitempty"`
 	// Тип ВМ
 	VmType NodeGroupSpecVmTypeRequest `json:"vmType" yaml:"vmType"`
