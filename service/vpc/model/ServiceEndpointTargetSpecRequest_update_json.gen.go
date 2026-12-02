@@ -41,6 +41,17 @@ func (m *UpdateServiceEndpointTargetSpecRequest) encodeFields(e *jx.Encoder) err
 			}
 		}
 	}
+
+	if m.ContainerRegistry.IsSet() {
+		e.FieldStart("containerRegistry")
+		if m.ContainerRegistry.IsNull() {
+			e.Null()
+		} else {
+			if err := m.ContainerRegistry.Value.Encode(e); err != nil {
+				return err
+			}
+		}
+	}
 	return nil
 }
 
@@ -67,6 +78,19 @@ func (m *UpdateServiceEndpointTargetSpecRequest) Decode(d *jx.Decoder) error {
 			}
 
 			m.ObjectStorage.SetTo(v)
+			return nil
+		case "containerRegistry":
+			if d.Next() == jx.Null {
+				m.ContainerRegistry.SetToNull()
+				return d.Null()
+			}
+
+			var v UpdateCloudEndpointCommonSpecRequest
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.ContainerRegistry.SetTo(v)
 			return nil
 		default:
 			return d.Skip()

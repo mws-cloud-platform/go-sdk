@@ -13,6 +13,8 @@ import (
 type ServiceEndpointTargetSpecRequest struct {
 	// Спецификация доступа к объектному хранилищу.
 	ObjectStorage *CloudEndpointCommonSpecRequest `json:"objectStorage,omitempty" yaml:"objectStorage,omitempty"`
+	// Спецификация доступа к хранилищу образов.
+	ContainerRegistry *CloudEndpointCommonSpecRequest `json:"containerRegistry,omitempty" yaml:"containerRegistry,omitempty"`
 }
 
 func (m *ServiceEndpointTargetSpecRequest) GetObjectStorage() *CloudEndpointCommonSpecRequest {
@@ -33,6 +35,24 @@ func (m *ServiceEndpointTargetSpecRequest) GetObjectStorageOr(val CloudEndpointC
 	return val
 }
 
+func (m *ServiceEndpointTargetSpecRequest) GetContainerRegistry() *CloudEndpointCommonSpecRequest {
+	if m != nil {
+		return m.ContainerRegistry
+	}
+	return nil
+}
+
+func (m *ServiceEndpointTargetSpecRequest) SetContainerRegistry(val *CloudEndpointCommonSpecRequest) {
+	m.ContainerRegistry = val
+}
+
+func (m *ServiceEndpointTargetSpecRequest) GetContainerRegistryOr(val CloudEndpointCommonSpecRequest) CloudEndpointCommonSpecRequest {
+	if m != nil && m.ContainerRegistry != nil {
+		return *m.ContainerRegistry
+	}
+	return val
+}
+
 func (m *ServiceEndpointTargetSpecRequest) Clone() *ServiceEndpointTargetSpecRequest {
 	if m == nil {
 		return nil
@@ -40,6 +60,7 @@ func (m *ServiceEndpointTargetSpecRequest) Clone() *ServiceEndpointTargetSpecReq
 
 	clone := *m
 	clone.ObjectStorage = m.ObjectStorage.Clone()
+	clone.ContainerRegistry = m.ContainerRegistry.Clone()
 	return &clone
 }
 
@@ -73,6 +94,13 @@ func (m *ServiceEndpointTargetSpecRequest) encodeFields(e *jx.Encoder) error {
 			return err
 		}
 	}
+
+	if m.ContainerRegistry != nil {
+		e.FieldStart("containerRegistry")
+		if err := m.ContainerRegistry.Encode(e); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -98,6 +126,18 @@ func (m *ServiceEndpointTargetSpecRequest) Decode(d *jx.Decoder) error {
 			}
 
 			m.ObjectStorage = &v
+			return nil
+		case "containerRegistry":
+			if d.Next() == jx.Null {
+				return d.Null()
+			}
+
+			var v CloudEndpointCommonSpecRequest
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.ContainerRegistry = &v
 			return nil
 		default:
 			return d.Skip()

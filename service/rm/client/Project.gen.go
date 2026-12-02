@@ -12,7 +12,7 @@ import (
 )
 
 type Project interface {
-	// ListProjectsV3 листинг проектов. Авторизация управляется флагом onlyAvailableProjects. onlyAvailableProjects=false (по умолчанию) — требуется rm.project.list на организации (одна проверка прав на весь список). onlyAvailableProjects=true — per-project фильтрация через access-service :availableResources с правом rm.project.get; rm.project.list не нужен; возвращаются только проекты, на которые у subject есть rm.project.get; запрос медленнее на больших коллекциях.
+	// ListProjectsV3 получение списка доступных пользователю проектов.
 	//
 	// Путь: GET /rm/v3/projects
 	ListProjectsV3(context.Context, ListProjectsV3Request) (*ListProjectsV3Response, error)
@@ -37,9 +37,8 @@ type ListProjectsV3Request struct {
 	// По умолчанию используется сортировка по возрастанию (asc)
 	OrderBy *string // query: "orderBy"
 	// Вывод удаленных объектов для ресурсов, поддерживающих soft delete
-	ShowDeleted *string // query: "showDeleted"
-	// Если true — возвращаются только проекты с пермиссией rm.project.get у subject (per-project фильтр через access-service :availableResources). Если false или не указан — требуется rm.project.list на организации.
-	OnlyAvailableProjects *bool // query: "onlyAvailableProjects"
+	ShowDeleted           *string // query: "showDeleted"
+	OnlyAvailableProjects *bool   // query: "onlyAvailableProjects"
 }
 
 func (m *ListProjectsV3Request) SetAuthorization(authorization sensitive.Sensitive[string]) {

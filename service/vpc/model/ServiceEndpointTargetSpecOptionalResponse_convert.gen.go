@@ -18,5 +18,12 @@ func ServiceEndpointTargetSpecRequestToOptionalResponse(request *ServiceEndpoint
 		}
 		response.ObjectStorage = optional.NewOptionalNil(*tmpObjectStorage)
 	}
+	if request.ContainerRegistry != nil {
+		tmpContainerRegistry, err := CloudEndpointCommonSpecRequestToOptionalResponse(request.ContainerRegistry)
+		if err != nil {
+			return nil, err
+		}
+		response.ContainerRegistry = optional.NewOptionalNil(*tmpContainerRegistry)
+	}
 	return &response, nil
 }

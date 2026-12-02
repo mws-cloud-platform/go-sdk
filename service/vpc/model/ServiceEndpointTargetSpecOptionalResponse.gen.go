@@ -14,6 +14,8 @@ import (
 type ServiceEndpointTargetSpecOptionalResponse struct {
 	// Спецификация доступа к объектному хранилищу.
 	ObjectStorage optional.OptionalNil[CloudEndpointCommonSpecOptionalResponse] `json:"objectStorage,omitempty" yaml:"objectStorage,omitempty"`
+	// Спецификация доступа к хранилищу образов.
+	ContainerRegistry optional.OptionalNil[CloudEndpointCommonSpecOptionalResponse] `json:"containerRegistry,omitempty" yaml:"containerRegistry,omitempty"`
 }
 
 func (m *ServiceEndpointTargetSpecOptionalResponse) GetObjectStorage() *CloudEndpointCommonSpecOptionalResponse {
@@ -30,6 +32,20 @@ func (m *ServiceEndpointTargetSpecOptionalResponse) GetObjectStorageOr(val Cloud
 	return val
 }
 
+func (m *ServiceEndpointTargetSpecOptionalResponse) GetContainerRegistry() *CloudEndpointCommonSpecOptionalResponse {
+	if m != nil && m.ContainerRegistry.IsSet() && !m.ContainerRegistry.IsNull() {
+		return &m.ContainerRegistry.Value
+	}
+	return nil
+}
+
+func (m *ServiceEndpointTargetSpecOptionalResponse) GetContainerRegistryOr(val CloudEndpointCommonSpecOptionalResponse) CloudEndpointCommonSpecOptionalResponse {
+	if m != nil && m.ContainerRegistry.IsSet() && !m.ContainerRegistry.IsNull() {
+		return m.ContainerRegistry.Value
+	}
+	return val
+}
+
 func (m *ServiceEndpointTargetSpecOptionalResponse) Clone() *ServiceEndpointTargetSpecOptionalResponse {
 	if m == nil {
 		return nil
@@ -38,6 +54,9 @@ func (m *ServiceEndpointTargetSpecOptionalResponse) Clone() *ServiceEndpointTarg
 	clone := *m
 	if clone.ObjectStorage.IsSet() {
 		clone.ObjectStorage.Value = *m.ObjectStorage.Value.Clone()
+	}
+	if clone.ContainerRegistry.IsSet() {
+		clone.ContainerRegistry.Value = *m.ContainerRegistry.Value.Clone()
 	}
 	return &clone
 }
@@ -76,6 +95,17 @@ func (m *ServiceEndpointTargetSpecOptionalResponse) encodeFields(e *jx.Encoder) 
 			}
 		}
 	}
+
+	if m.ContainerRegistry.IsSet() {
+		e.FieldStart("containerRegistry")
+		if m.ContainerRegistry.IsNull() {
+			e.Null()
+		} else {
+			if err := m.ContainerRegistry.Value.Encode(e); err != nil {
+				return err
+			}
+		}
+	}
 	return nil
 }
 
@@ -102,6 +132,19 @@ func (m *ServiceEndpointTargetSpecOptionalResponse) Decode(d *jx.Decoder) error 
 			}
 
 			m.ObjectStorage.SetTo(v)
+			return nil
+		case "containerRegistry":
+			if d.Next() == jx.Null {
+				m.ContainerRegistry.SetToNull()
+				return d.Null()
+			}
+
+			var v CloudEndpointCommonSpecOptionalResponse
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.ContainerRegistry.SetTo(v)
 			return nil
 		default:
 			return d.Skip()

@@ -16,45 +16,31 @@ import (
 // Real OAPI model name: CacheTaskSpec
 type CacheTaskSpecRequest struct {
 	// Ссылка на ресурс CDN
-	Resource *cdn.CdnResourceRef `json:"resource,omitempty" yaml:"resource,omitempty"`
+	Resource cdn.CdnResourceRef `json:"resource" yaml:"resource"`
 	// Тип задачи, которую необходимо совершить с кешем
-	Action *CacheActionSpecRequest `json:"action,omitempty" yaml:"action,omitempty"`
+	Action CacheActionSpecRequest `json:"action" yaml:"action"`
 }
 
-func (m *CacheTaskSpecRequest) GetResource() *cdn.CdnResourceRef {
+func (m *CacheTaskSpecRequest) GetResource() cdn.CdnResourceRef {
 	if m != nil {
 		return m.Resource
 	}
-	return nil
+	return cdn.CdnResourceRef{}
 }
 
-func (m *CacheTaskSpecRequest) SetResource(val *cdn.CdnResourceRef) {
+func (m *CacheTaskSpecRequest) SetResource(val cdn.CdnResourceRef) {
 	m.Resource = val
 }
 
-func (m *CacheTaskSpecRequest) GetResourceOr(val cdn.CdnResourceRef) cdn.CdnResourceRef {
-	if m != nil && m.Resource != nil {
-		return *m.Resource
-	}
-	return val
-}
-
-func (m *CacheTaskSpecRequest) GetAction() *CacheActionSpecRequest {
+func (m *CacheTaskSpecRequest) GetAction() CacheActionSpecRequest {
 	if m != nil {
 		return m.Action
 	}
-	return nil
+	return CacheActionSpecRequest{}
 }
 
-func (m *CacheTaskSpecRequest) SetAction(val *CacheActionSpecRequest) {
+func (m *CacheTaskSpecRequest) SetAction(val CacheActionSpecRequest) {
 	m.Action = val
-}
-
-func (m *CacheTaskSpecRequest) GetActionOr(val CacheActionSpecRequest) CacheActionSpecRequest {
-	if m != nil && m.Action != nil {
-		return *m.Action
-	}
-	return val
 }
 
 func (m *CacheTaskSpecRequest) Clone() *CacheTaskSpecRequest {
@@ -63,8 +49,8 @@ func (m *CacheTaskSpecRequest) Clone() *CacheTaskSpecRequest {
 	}
 
 	clone := *m
-	clone.Resource = m.Resource.Clone()
-	clone.Action = m.Action.Clone()
+	clone.Resource = *m.Resource.Clone()
+	clone.Action = *m.Action.Clone()
 	return &clone
 }
 
@@ -104,18 +90,14 @@ func (m *CacheTaskSpecRequest) Encode(e *jx.Encoder) error {
 }
 
 func (m *CacheTaskSpecRequest) encodeFields(e *jx.Encoder) error {
-	if m.Resource != nil {
-		e.FieldStart("resource")
-		if err := m.Resource.Encode(e); err != nil {
-			return err
-		}
+	e.FieldStart("resource")
+	if err := m.Resource.Encode(e); err != nil {
+		return err
 	}
 
-	if m.Action != nil {
-		e.FieldStart("action")
-		if err := m.Action.Encode(e); err != nil {
-			return err
-		}
+	e.FieldStart("action")
+	if err := m.Action.Encode(e); err != nil {
+		return err
 	}
 	return nil
 }
@@ -129,7 +111,11 @@ func (m *CacheTaskSpecRequest) Decode(d *jx.Decoder) error {
 		return conv.NewDecodeToNilError("CacheTaskSpecRequest")
 	}
 
-	return d.ObjBytes(reserrors.PathAccumulatorErrorObjBytesFuncWrap(func(d *jx.Decoder, k []byte) error {
+	requiredFilled := map[string]bool{
+		"resource": false,
+		"action":   false,
+	}
+	err := d.ObjBytes(reserrors.PathAccumulatorErrorObjBytesFuncWrap(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
 		case "resource":
 			var v cdn.CdnResourceRef
@@ -137,22 +123,25 @@ func (m *CacheTaskSpecRequest) Decode(d *jx.Decoder) error {
 				return err
 			}
 
-			m.Resource = &v
+			m.Resource = v
+			requiredFilled["resource"] = true
 			return nil
 		case "action":
-			if d.Next() == jx.Null {
-				return d.Null()
-			}
-
 			var v CacheActionSpecRequest
 			if err := v.Decode(d); err != nil {
 				return err
 			}
 
-			m.Action = &v
+			m.Action = v
+			requiredFilled["action"] = true
 			return nil
 		default:
 			return d.Skip()
 		}
 	}))
+	if err != nil {
+		return err
+	}
+
+	return conv.ValidateRequired(requiredFilled)
 }

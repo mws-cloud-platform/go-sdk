@@ -23,7 +23,7 @@ func (x *ProjectSugared) Impl() Project {
 	return x.impl
 }
 
-// ListProjectsV3 листинг проектов. Авторизация управляется флагом onlyAvailableProjects. onlyAvailableProjects=false (по умолчанию) — требуется rm.project.list на организации (одна проверка прав на весь список). onlyAvailableProjects=true — per-project фильтрация через access-service :availableResources с правом rm.project.get; rm.project.list не нужен; возвращаются только проекты, на которые у subject есть rm.project.get; запрос медленнее на больших коллекциях.
+// ListProjectsV3 получение списка доступных пользователю проектов.
 //
 // Путь: GET /rm/v3/projects
 func (x *ProjectSugared) ListProjectsV3(ctx context.Context, request ListProjectsV3Request) (*model.ProjectListResponse, error) {

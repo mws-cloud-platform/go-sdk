@@ -9,12 +9,17 @@ import (
 type UpdateServiceEndpointTargetSpecRequest struct {
 	// Спецификация доступа к объектному хранилищу.
 	ObjectStorage optional.OptionalNil[UpdateCloudEndpointCommonSpecRequest] `json:"objectStorage" yaml:"objectStorage"`
+	// Спецификация доступа к хранилищу образов.
+	ContainerRegistry optional.OptionalNil[UpdateCloudEndpointCommonSpecRequest] `json:"containerRegistry" yaml:"containerRegistry"`
 }
 
 func (m *ServiceEndpointTargetSpecRequest) AsUpdateModel() UpdateServiceEndpointTargetSpecRequest {
 	var u UpdateServiceEndpointTargetSpecRequest
 	if m.ObjectStorage != nil {
 		u.ObjectStorage = optional.NewOptionalNil(m.ObjectStorage.AsUpdateModel())
+	}
+	if m.ContainerRegistry != nil {
+		u.ContainerRegistry = optional.NewOptionalNil(m.ContainerRegistry.AsUpdateModel())
 	}
 	return u
 }
@@ -25,6 +30,7 @@ func (m *ServiceEndpointTargetSpecRequest) Diff(src *ServiceEndpointTargetSpecRe
 	upd := UpdateServiceEndpointTargetSpecRequest{}
 	if !nilDiffers {
 		upd.ObjectStorage = m.diffObjectStorage(src)
+		upd.ContainerRegistry = m.diffContainerRegistry(src)
 	}
 	return upd
 }
@@ -40,17 +46,33 @@ func (m *ServiceEndpointTargetSpecRequest) WithChanges(u UpdateServiceEndpointTa
 	} else if u.ObjectStorage.IsNull() {
 		out.ObjectStorage = nil
 	}
+	if u.ContainerRegistry.IsSet() {
+		out.ContainerRegistry = new(CloudEndpointCommonSpecRequest(u.ContainerRegistry.Value))
+	} else if u.ContainerRegistry.IsNull() {
+		out.ContainerRegistry = nil
+	}
 	return out
 }
 
 // HasChanges returns true if any field has Set == true
 func (m UpdateServiceEndpointTargetSpecRequest) HasChanges() bool {
-	return m.ObjectStorage.Set
+	return m.ObjectStorage.Set ||
+		m.ContainerRegistry.Set
 }
 
 func (m *ServiceEndpointTargetSpecRequest) diffObjectStorage(src *ServiceEndpointTargetSpecRequest) optional.OptionalNil[UpdateCloudEndpointCommonSpecRequest] {
 	nilDiffers := src != nil && m == nil
 	value := m.GetObjectStorage().Diff(src.GetObjectStorage())
+	return optional.OptionalNil[UpdateCloudEndpointCommonSpecRequest]{
+		Value: value,
+		Set:   nilDiffers || value.HasChanges(),
+		Null:  nilDiffers,
+	}
+}
+
+func (m *ServiceEndpointTargetSpecRequest) diffContainerRegistry(src *ServiceEndpointTargetSpecRequest) optional.OptionalNil[UpdateCloudEndpointCommonSpecRequest] {
+	nilDiffers := src != nil && m == nil
+	value := m.GetContainerRegistry().Diff(src.GetContainerRegistry())
 	return optional.OptionalNil[UpdateCloudEndpointCommonSpecRequest]{
 		Value: value,
 		Set:   nilDiffers || value.HasChanges(),

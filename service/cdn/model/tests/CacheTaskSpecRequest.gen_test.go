@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"go.mws.cloud/go-sdk/service/cdn/model"
+	"go.mws.cloud/go-sdk/service/resources/references/cdn"
 )
 
 func TestCacheTaskSpecRequestMarshalling(t *testing.T) {
@@ -24,5 +25,6 @@ func TestCacheTaskSpecRequestMarshalling(t *testing.T) {
 
 func initCacheTaskSpecRequest() model.CacheTaskSpecRequest {
 	var v model.CacheTaskSpecRequest
+	v.Resource = cdn.NewMustCdnResourceRef("projectID", "cdnResourceID")
 	return v
 }

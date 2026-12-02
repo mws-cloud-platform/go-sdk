@@ -11,15 +11,11 @@ func CacheTaskSpecRequestToOptionalResponse(request *CacheTaskSpecRequest) (*Cac
 		return nil, nil
 	}
 	var response CacheTaskSpecOptionalResponse
-	if request.Resource != nil {
-		response.Resource = optional.NewOptional(*request.Resource)
+	response.Resource = optional.NewOptional(request.Resource)
+	tmpAction, err := CacheActionSpecRequestToOptionalResponse(&request.Action)
+	if err != nil {
+		return nil, err
 	}
-	if request.Action != nil {
-		tmpAction, err := CacheActionSpecRequestToOptionalResponse(request.Action)
-		if err != nil {
-			return nil, err
-		}
-		response.Action = optional.NewOptionalNil(*tmpAction)
-	}
+	response.Action = optional.NewOptionalNil(*tmpAction)
 	return &response, nil
 }
