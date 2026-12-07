@@ -3,22 +3,27 @@
 package model
 
 import (
+	"context"
+
 	"github.com/go-faster/jx"
 	"go.mws.cloud/go-sdk/pkg/apimodels/units/duration"
 
 	"go.mws.cloud/go-sdk/internal/conv"
 	"go.mws.cloud/go-sdk/internal/decode"
 	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	"go.mws.cloud/go-sdk/service/resources/references/dns"
 )
 
 // Real OAPI model name: VpcAddressDnsSpec
 type VpcAddressDnsSpecRequest struct {
 	// DNS-имя виртуальной машины в MWS Cloud Platform
 	Name string `json:"name" yaml:"name"`
-	// продолжительность хранения DNS записи в кеше
+	// продолжительность хранения DNS-записи в кеше
 	Ttl duration.Duration `json:"ttl" yaml:"ttl"`
 	// Создать обратную DNS-запись
 	Ptr bool `json:"ptr" yaml:"ptr"`
+	// Приватная DNS-зона, в которой находится запись
+	PrivateDnsZone *dns.PrivateDnsZoneRef `json:"privateDnsZone,omitempty" yaml:"privateDnsZone,omitempty"`
 }
 
 func (m *VpcAddressDnsSpecRequest) GetName() string {
@@ -54,6 +59,24 @@ func (m *VpcAddressDnsSpecRequest) SetPtr(val bool) {
 	m.Ptr = val
 }
 
+func (m *VpcAddressDnsSpecRequest) GetPrivateDnsZone() *dns.PrivateDnsZoneRef {
+	if m != nil {
+		return m.PrivateDnsZone
+	}
+	return nil
+}
+
+func (m *VpcAddressDnsSpecRequest) SetPrivateDnsZone(val *dns.PrivateDnsZoneRef) {
+	m.PrivateDnsZone = val
+}
+
+func (m *VpcAddressDnsSpecRequest) GetPrivateDnsZoneOr(val dns.PrivateDnsZoneRef) dns.PrivateDnsZoneRef {
+	if m != nil && m.PrivateDnsZone != nil {
+		return *m.PrivateDnsZone
+	}
+	return val
+}
+
 func (m *VpcAddressDnsSpecRequest) Clone() *VpcAddressDnsSpecRequest {
 	if m == nil {
 		return nil
@@ -61,7 +84,20 @@ func (m *VpcAddressDnsSpecRequest) Clone() *VpcAddressDnsSpecRequest {
 
 	clone := *m
 	clone.Ttl = *m.Ttl.Clone()
+	clone.PrivateDnsZone = m.PrivateDnsZone.Clone()
 	return &clone
+}
+
+func (m *VpcAddressDnsSpecRequest) Parse(ctx context.Context) error {
+	if m == nil {
+		return nil
+	}
+
+	if err := m.PrivateDnsZone.Parse(ctx); err != nil {
+		return reserrors.NewPathAccumulatorError("PrivateDnsZone", err)
+	}
+
+	return nil
 }
 
 // JSON methods
@@ -96,6 +132,13 @@ func (m *VpcAddressDnsSpecRequest) encodeFields(e *jx.Encoder) error {
 
 	e.FieldStart("ptr")
 	e.Bool(m.Ptr)
+
+	if m.PrivateDnsZone != nil {
+		e.FieldStart("privateDnsZone")
+		if err := m.PrivateDnsZone.Encode(e); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -141,6 +184,18 @@ func (m *VpcAddressDnsSpecRequest) Decode(d *jx.Decoder) error {
 
 			m.Ptr = v
 			requiredFilled["ptr"] = true
+			return nil
+		case "privateDnsZone":
+			if d.Next() == jx.Null {
+				return d.Null()
+			}
+
+			var v dns.PrivateDnsZoneRef
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.PrivateDnsZone = &v
 			return nil
 		default:
 			return d.Skip()

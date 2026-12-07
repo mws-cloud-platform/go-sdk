@@ -31,7 +31,7 @@ func TestClient(t *testing.T) {
 		{
 			Name: "invalid base url",
 			Prepare: func(o *mockObjects) {
-				o.env[metadataHostEnv] = "http://[fe80::1%en0]:8080/"
+				o.env[metadataHostEnv] = "[fe80::1%en0]:8080/"
 			},
 			Error: url.EscapeError("%en"),
 		},
@@ -39,7 +39,7 @@ func TestClient(t *testing.T) {
 			Name: "request error",
 			Prepare: func(o *mockObjects) {
 				o.env[metadataHostEnv] = "otherHost"
-				o.httpClient.EXPECT().Do(matchRequest("otherHost/computeMetadata/v1/key")).Return(nil, errRequest)
+				o.httpClient.EXPECT().Do(matchRequest("http://otherHost/computeMetadata/v1/key")).Return(nil, errRequest)
 			},
 			Error: errRequest,
 		},
@@ -96,7 +96,7 @@ func TestClient(t *testing.T) {
 			}
 			v.Prepare(mocks)
 
-			client := imds.NewClient(mocks.httpClient, mocks.env)
+			client := imds.NewClient(imds.WithEnv(mocks.env), imds.WithHTTPClient(mocks.httpClient))
 			actual, err := client.GetWithContext(t.Context(), "key")
 			if v.Error != nil {
 				require.ErrorIs(t, err, v.Error)

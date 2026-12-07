@@ -6,7 +6,6 @@ import (
 	"maps"
 	"slices"
 
-	"go.mws.cloud/util-toolset/pkg/os/env"
 	"go.mws.cloud/util-toolset/pkg/utils/consterr"
 )
 
@@ -18,20 +17,21 @@ const (
 
 // GetVMServiceAccount returns a service account attached to the current VM.
 //
-// It returns an error when running outside a VM
-// or when no service account is attached.
-func GetVMServiceAccount(ctx context.Context, client HTTPClient, env env.Env) (string, error) {
-	serviceAccountsString, err := NewClient(client, env).GetWithContext(ctx, serviceAccountsKey)
+// It returns an error when running outside a VM or when no service account is
+// attached.
+func (c Client) GetVMServiceAccount(ctx context.Context) (string, error) {
+	raw, err := c.GetWithContext(ctx, serviceAccountsKey)
 	if err != nil {
 		return "", err
 	}
 
 	var serviceAccounts map[string]any
-	if err = json.Unmarshal([]byte(serviceAccountsString), &serviceAccounts); err != nil {
+	if err = json.Unmarshal([]byte(raw), &serviceAccounts); err != nil {
 		return "", err
 	}
 	if len(serviceAccounts) == 0 {
 		return "", ErrServiceAccountNotFound
 	}
+
 	return slices.Min(slices.Collect(maps.Keys(serviceAccounts))), nil
 }

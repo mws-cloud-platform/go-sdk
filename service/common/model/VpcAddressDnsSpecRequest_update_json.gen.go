@@ -9,6 +9,7 @@ import (
 	"go.mws.cloud/go-sdk/internal/conv"
 	"go.mws.cloud/go-sdk/internal/decode"
 	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	"go.mws.cloud/go-sdk/service/resources/references/dns"
 )
 
 func (m UpdateVpcAddressDnsSpecRequest) MarshalJSON() ([]byte, error) {
@@ -47,6 +48,17 @@ func (m *UpdateVpcAddressDnsSpecRequest) encodeFields(e *jx.Encoder) error {
 		e.FieldStart("ptr")
 		e.Bool(m.Ptr.Value)
 	}
+
+	if m.PrivateDnsZone.IsSet() {
+		e.FieldStart("privateDnsZone")
+		if m.PrivateDnsZone.IsNull() {
+			e.Null()
+		} else {
+			if err := m.PrivateDnsZone.Value.Encode(e); err != nil {
+				return err
+			}
+		}
+	}
 	return nil
 }
 
@@ -84,6 +96,19 @@ func (m *UpdateVpcAddressDnsSpecRequest) Decode(d *jx.Decoder) error {
 			}
 
 			m.Ptr.SetTo(v)
+			return nil
+		case "privateDnsZone":
+			if d.Next() == jx.Null {
+				m.PrivateDnsZone.SetToNull()
+				return d.Null()
+			}
+
+			var v dns.PrivateDnsZoneRef
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.PrivateDnsZone.SetTo(v)
 			return nil
 		default:
 			return d.Skip()

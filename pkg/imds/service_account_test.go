@@ -14,10 +14,11 @@ import (
 	mockimds "go.mws.cloud/go-sdk/pkg/imds/mocks"
 )
 
-func TestGetVMServiceAccount(t *testing.T) {
+func TestClient_GetVMServiceAccount(t *testing.T) {
 	e := env.MapEnv{
 		"MWS_COMPUTE_METADATA_HOST": "host",
 	}
+
 	for _, v := range []struct {
 		Name     string
 		Prepare  func(*mockimds.MockHTTPClient)
@@ -27,14 +28,14 @@ func TestGetVMServiceAccount(t *testing.T) {
 		{
 			Name: "error",
 			Prepare: func(client *mockimds.MockHTTPClient) {
-				client.EXPECT().Do(matchRequest("host/computeMetadata/v1/instance/service-accounts/?recursive=true")).Return(nil, errRequest)
+				client.EXPECT().Do(matchRequest("http://host/computeMetadata/v1/instance/service-accounts/?recursive=true")).Return(nil, errRequest)
 			},
 			Error: errRequest,
 		},
 		{
 			Name: "status not ok",
 			Prepare: func(client *mockimds.MockHTTPClient) {
-				client.EXPECT().Do(matchRequest("host/computeMetadata/v1/instance/service-accounts/?recursive=true")).Return(&http.Response{
+				client.EXPECT().Do(matchRequest("http://host/computeMetadata/v1/instance/service-accounts/?recursive=true")).Return(&http.Response{
 					StatusCode: http.StatusBadRequest,
 					Body:       io.NopCloser(strings.NewReader("bad request")),
 				}, nil)
@@ -44,7 +45,7 @@ func TestGetVMServiceAccount(t *testing.T) {
 		{
 			Name: "no sa",
 			Prepare: func(client *mockimds.MockHTTPClient) {
-				client.EXPECT().Do(matchRequest("host/computeMetadata/v1/instance/service-accounts/?recursive=true")).Return(&http.Response{
+				client.EXPECT().Do(matchRequest("http://host/computeMetadata/v1/instance/service-accounts/?recursive=true")).Return(&http.Response{
 					StatusCode: http.StatusOK,
 					Body:       io.NopCloser(strings.NewReader("null")),
 				}, nil)
@@ -54,7 +55,7 @@ func TestGetVMServiceAccount(t *testing.T) {
 		{
 			Name: "success",
 			Prepare: func(client *mockimds.MockHTTPClient) {
-				client.EXPECT().Do(matchRequest("host/computeMetadata/v1/instance/service-accounts/?recursive=true")).Return(&http.Response{
+				client.EXPECT().Do(matchRequest("http://host/computeMetadata/v1/instance/service-accounts/?recursive=true")).Return(&http.Response{
 					StatusCode: http.StatusOK,
 					Body:       io.NopCloser(strings.NewReader(`{"serviceAccounts/testServiceAccount": 42}`)),
 				}, nil)
@@ -66,10 +67,12 @@ func TestGetVMServiceAccount(t *testing.T) {
 			t.Parallel()
 
 			ctrl := gomock.NewController(t)
-			client := mockimds.NewMockHTTPClient(ctrl)
-			v.Prepare(client)
+			httpClient := mockimds.NewMockHTTPClient(ctrl)
+			v.Prepare(httpClient)
 
-			actual, err := imds.GetVMServiceAccount(t.Context(), client, e)
+			client := imds.NewClient(imds.WithEnv(e), imds.WithHTTPClient(httpClient))
+
+			actual, err := client.GetVMServiceAccount(t.Context())
 			if err != nil {
 				require.ErrorIs(t, err, v.Error)
 				return

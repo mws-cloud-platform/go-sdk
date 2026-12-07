@@ -422,7 +422,7 @@ func (o *loadSDKOptions) buildIAMClientConfig(ctx context.Context, sdk *SDK) (*c
 }
 
 func (o *loadSDKOptions) buildVMServiceAccountCredentials(sdk *SDK) credentials.Provider {
-	metadataProvider := imds.NewClient(sdk.client, o.env)
+	metadataProvider := imds.NewClient(imds.WithEnv(o.env), imds.WithHTTPClient(sdk.client))
 	return credentials.NewVMServiceAccountProvider(metadataProvider,
 		credentials.WithVMServiceAccountProviderLogger(sdk.logger),
 		credentials.WithVMServiceAccountProviderCache(o.credentialsCache),
@@ -484,6 +484,6 @@ type noopCloser struct{}
 func (noopCloser) CloseIdleConnections() {}
 
 func onComputeVMWithSA(ctx context.Context, client HTTPClient, env env.Env) bool {
-	serviceAccountRef, err := imds.GetVMServiceAccount(ctx, client, env)
+	serviceAccountRef, err := imds.NewClient(imds.WithEnv(env), imds.WithHTTPClient(client)).GetVMServiceAccount(ctx)
 	return err == nil && serviceAccountRef != ""
 }

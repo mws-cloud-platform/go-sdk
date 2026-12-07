@@ -4,6 +4,7 @@ package model
 
 import (
 	"context"
+	"fmt"
 
 	"go.mws.cloud/go-sdk/pkg/apimodels/ipaddress"
 
@@ -91,6 +92,14 @@ func (m *UpdateResourceAddressSpecRequest) Parse(ctx context.Context) error {
 	if m.Subnet.IsSet() {
 		if err := m.Subnet.Value.Parse(ctx); err != nil {
 			return reserrors.NewPathAccumulatorError("Subnet", err)
+		}
+	}
+
+	if m.Dns.IsSet() && !m.Dns.IsNull() {
+		for index := range m.Dns.Value {
+			if err := m.Dns.Value[index].Parse(ctx); err != nil {
+				return reserrors.NewPathAccumulatorError("Dns"+fmt.Sprint("[", index, "]"), err)
+			}
 		}
 	}
 

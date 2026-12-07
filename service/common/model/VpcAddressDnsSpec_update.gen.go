@@ -3,19 +3,25 @@
 package model
 
 import (
+	"context"
+
 	"go.mws.cloud/go-sdk/pkg/apimodels/units/duration"
 
 	commonclient "go.mws.cloud/go-sdk/internal/client"
+	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/optional"
+	"go.mws.cloud/go-sdk/service/resources/references/dns"
 )
 
 type UpdateVpcAddressDnsSpec struct {
 	// DNS-имя виртуальной машины в MWS Cloud Platform
 	Name optional.Optional[string] `json:"name" yaml:"name"`
-	// продолжительность хранения DNS записи в кеше
+	// продолжительность хранения DNS-записи в кеше
 	Ttl optional.Optional[duration.Duration] `json:"ttl" yaml:"ttl"`
 	// Создать обратную DNS-запись
 	Ptr optional.Optional[bool] `json:"ptr" yaml:"ptr"`
+	// Приватная DNS-зона, в которой находится запись
+	PrivateDnsZone optional.OptionalNil[dns.PrivateDnsZoneRef] `json:"privateDnsZone" yaml:"privateDnsZone"`
 }
 
 func (m *VpcAddressDnsSpec) AsUpdateModel() UpdateVpcAddressDnsSpec {
@@ -23,6 +29,9 @@ func (m *VpcAddressDnsSpec) AsUpdateModel() UpdateVpcAddressDnsSpec {
 	u.Name = optional.NewOptional(m.GetName())
 	u.Ttl = optional.NewOptional(m.GetTtl())
 	u.Ptr = optional.NewOptional(m.GetPtr())
+	if m.PrivateDnsZone != nil {
+		u.PrivateDnsZone = optional.NewOptionalNil(m.GetPrivateDnsZoneOr(dns.PrivateDnsZoneRef{}))
+	}
 	return u
 }
 
@@ -34,6 +43,7 @@ func (m *VpcAddressDnsSpec) Diff(src *VpcAddressDnsSpec) UpdateVpcAddressDnsSpec
 		upd.Name = m.diffName(src)
 		upd.Ttl = m.diffTtl(src)
 		upd.Ptr = m.diffPtr(src)
+		upd.PrivateDnsZone = m.diffPrivateDnsZone(src)
 	}
 	return upd
 }
@@ -53,6 +63,11 @@ func (m *VpcAddressDnsSpec) WithChanges(u UpdateVpcAddressDnsSpec) VpcAddressDns
 	if u.Ptr.IsSet() {
 		out.Ptr = u.Ptr.Value
 	}
+	if u.PrivateDnsZone.IsSet() {
+		out.PrivateDnsZone = new(u.PrivateDnsZone.Value)
+	} else if u.PrivateDnsZone.IsNull() {
+		out.PrivateDnsZone = nil
+	}
 	return out
 }
 
@@ -60,7 +75,8 @@ func (m *VpcAddressDnsSpec) WithChanges(u UpdateVpcAddressDnsSpec) VpcAddressDns
 func (m UpdateVpcAddressDnsSpec) HasChanges() bool {
 	return m.Name.Set ||
 		m.Ttl.Set ||
-		m.Ptr.Set
+		m.Ptr.Set ||
+		m.PrivateDnsZone.Set
 }
 
 // GetName is used in the merge functions
@@ -76,6 +92,20 @@ func (m *UpdateVpcAddressDnsSpec) SetName(name string) {
 	m.Name = optional.NewOptional(name)
 }
 
+func (m *UpdateVpcAddressDnsSpec) Parse(ctx context.Context) error {
+	if m == nil {
+		return nil
+	}
+
+	if m.PrivateDnsZone.IsSet() && !m.PrivateDnsZone.IsNull() {
+		if err := m.PrivateDnsZone.Value.Parse(ctx); err != nil {
+			return reserrors.NewPathAccumulatorError("PrivateDnsZone", err)
+		}
+	}
+
+	return nil
+}
+
 func (m *VpcAddressDnsSpec) diffName(src *VpcAddressDnsSpec) optional.Optional[string] {
 	nilDiffers := src != nil && m == nil
 	return commonclient.DiffPrimitiveRequired(src.GetName(), m.GetName(), nilDiffers)
@@ -89,4 +119,9 @@ func (m *VpcAddressDnsSpec) diffTtl(src *VpcAddressDnsSpec) optional.Optional[du
 func (m *VpcAddressDnsSpec) diffPtr(src *VpcAddressDnsSpec) optional.Optional[bool] {
 	nilDiffers := src != nil && m == nil
 	return commonclient.DiffPrimitiveRequired(src.GetPtr(), m.GetPtr(), nilDiffers)
+}
+
+func (m *VpcAddressDnsSpec) diffPrivateDnsZone(src *VpcAddressDnsSpec) optional.OptionalNil[dns.PrivateDnsZoneRef] {
+	nilDiffers := src != nil && m == nil
+	return commonclient.DiffPrimitiveNullable(src.GetPrivateDnsZone(), m.GetPrivateDnsZone(), nilDiffers)
 }

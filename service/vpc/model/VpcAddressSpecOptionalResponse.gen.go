@@ -4,6 +4,7 @@ package model
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/go-faster/jx"
 	"go.mws.cloud/go-sdk/pkg/apimodels/ipaddress"
@@ -90,6 +91,14 @@ func (m *VpcAddressSpecOptionalResponse) Parse(ctx context.Context) error {
 
 	if err := m.Subnet.Parse(ctx); err != nil {
 		return reserrors.NewPathAccumulatorError("Subnet", err)
+	}
+
+	if m.Dns.IsSet() && !m.Dns.IsNull() {
+		for index := range m.Dns.Value {
+			if err := m.Dns.Value[index].Parse(ctx); err != nil {
+				return reserrors.NewPathAccumulatorError("Dns"+fmt.Sprint("[", index, "]"), err)
+			}
+		}
 	}
 
 	return nil

@@ -3,6 +3,9 @@
 package model
 
 import (
+	"context"
+	"fmt"
+
 	"github.com/go-faster/jx"
 	"go.mws.cloud/go-sdk/pkg/apimodels/ipaddress"
 
@@ -20,6 +23,8 @@ type AddressStatusResponse struct {
 	Region *rm.RegionID `json:"region,omitempty" yaml:"region,omitempty"`
 	// Присвоенный адрес. Совпадает с запрошенным IP-адресом из спецификации, если последний указан при создании адреса.
 	IpAddress *ipaddress.IPAddress `json:"ipAddress,omitempty" yaml:"ipAddress,omitempty"`
+	// Список статусов DNS внутренних IP-адресов.
+	Dns []AddressDnsStatusResponse `json:"dns,omitempty" yaml:"dns,omitempty"`
 }
 
 func (m *AddressStatusResponse) GetReady() commonmodel.ResourceStatusReadyResponse {
@@ -57,6 +62,20 @@ func (m *AddressStatusResponse) GetIpAddressOr(val ipaddress.IPAddress) ipaddres
 	return val
 }
 
+func (m *AddressStatusResponse) GetDns() []AddressDnsStatusResponse {
+	if m != nil {
+		return m.Dns
+	}
+	return nil
+}
+
+func (m *AddressStatusResponse) GetDnsOr(val []AddressDnsStatusResponse) []AddressDnsStatusResponse {
+	if m != nil && m.Dns != nil {
+		return m.Dns
+	}
+	return val
+}
+
 func (m *AddressStatusResponse) Clone() *AddressStatusResponse {
 	if m == nil {
 		return nil
@@ -66,8 +85,28 @@ func (m *AddressStatusResponse) Clone() *AddressStatusResponse {
 	clone.ResourceStatusResponse = *m.ResourceStatusResponse.Clone()
 	clone.Region = m.Region.Clone()
 	clone.IpAddress = m.IpAddress.Clone()
+	if m.Dns != nil {
+		clone.Dns = make([]AddressDnsStatusResponse, len(m.Dns))
+		for i, v := range m.Dns {
+			clone.Dns[i] = *v.Clone()
+		}
+	}
 
 	return &clone
+}
+
+func (m *AddressStatusResponse) Parse(ctx context.Context) error {
+	if m == nil {
+		return nil
+	}
+
+	for index := range m.Dns {
+		if err := m.Dns[index].Parse(ctx); err != nil {
+			return reserrors.NewPathAccumulatorError("Dns"+fmt.Sprint("[", index, "]"), err)
+		}
+	}
+
+	return nil
 }
 
 // JSON methods
@@ -109,6 +148,17 @@ func (m *AddressStatusResponse) encodeFields(e *jx.Encoder) error {
 		e.FieldStart("ipAddress")
 		m.IpAddress.Encode(e)
 	}
+
+	if m.Dns != nil {
+		e.FieldStart("dns")
+		e.ArrStart()
+		for _, elem := range m.Dns {
+			if err := elem.Encode(e); err != nil {
+				return err
+			}
+		}
+		e.ArrEnd()
+	}
 	return nil
 }
 
@@ -146,6 +196,21 @@ func (m *AddressStatusResponse) Decode(d *jx.Decoder) error {
 			}
 
 			m.IpAddress = &v
+			return nil
+		case "dns":
+			c := make([]AddressDnsStatusResponse, 0)
+			if err := d.Arr(reserrors.PathAccumulatorErrorAsIndexArrFuncWrap(func(d *jx.Decoder) error {
+				var v AddressDnsStatusResponse
+				if err := v.Decode(d); err != nil {
+					return err
+				}
+				c = append(c, v)
+				return nil
+			})); err != nil {
+				return err
+			}
+
+			m.Dns = c
 			return nil
 		default:
 			return d.Skip()

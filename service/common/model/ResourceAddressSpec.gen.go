@@ -4,6 +4,7 @@ package model
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/go-faster/jx"
 	"go.mws.cloud/go-sdk/pkg/apimodels/ipaddress"
@@ -94,6 +95,12 @@ func (m *ResourceAddressSpec) Parse(ctx context.Context) error {
 
 	if err := m.Subnet.Parse(ctx); err != nil {
 		return reserrors.NewPathAccumulatorError("Subnet", err)
+	}
+
+	for index := range m.Dns {
+		if err := m.Dns[index].Parse(ctx); err != nil {
+			return reserrors.NewPathAccumulatorError("Dns"+fmt.Sprint("[", index, "]"), err)
+		}
 	}
 
 	return nil

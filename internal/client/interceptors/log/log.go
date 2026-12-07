@@ -75,8 +75,7 @@ func New(log *zap.Logger, opts ...Option) client.Interceptor {
 func logResponseError(log *zap.Logger, respErr error) {
 	log = log.With(zap.Error(respErr))
 
-	var target *mwserrors.APIError
-	if errors.As(respErr, &target) {
+	if target, ok := errors.AsType[*mwserrors.APIError](respErr); ok {
 		log = log.With(zap.String("client_resp_api_error_status", target.Status.String()))
 		if details := target.Details; details != nil {
 			log = log.With(zap.Any("client_resp_api_error_details", details))

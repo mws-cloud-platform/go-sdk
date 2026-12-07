@@ -3,12 +3,16 @@
 package model
 
 import (
+	"context"
+
 	"github.com/go-faster/jx"
 	"go.mws.cloud/go-sdk/pkg/apimodels/units/duration"
 
 	"go.mws.cloud/go-sdk/internal/conv"
 	"go.mws.cloud/go-sdk/internal/decode"
 	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	"go.mws.cloud/go-sdk/pkg/optional"
+	"go.mws.cloud/go-sdk/service/resources/references/dns"
 )
 
 // Real OAPI model name: AddressDnsSpec
@@ -19,6 +23,8 @@ type AddressDnsSpecOptionalResponse struct {
 	Ttl duration.Duration `json:"ttl" yaml:"ttl"`
 	// Создать обратную DNS-запись
 	Ptr bool `json:"ptr" yaml:"ptr"`
+	// Приватная DNS-зона, в которой будет создана DNS-запись. Зона должна принадлежать проекту и сети IP-адреса
+	PrivateDnsZone optional.Optional[dns.PrivateDnsZoneRef] `json:"privateDnsZone,omitempty" yaml:"privateDnsZone,omitempty"`
 }
 
 func (m *AddressDnsSpecOptionalResponse) GetName() string {
@@ -54,6 +60,20 @@ func (m *AddressDnsSpecOptionalResponse) SetPtr(val bool) {
 	m.Ptr = val
 }
 
+func (m *AddressDnsSpecOptionalResponse) GetPrivateDnsZone() *dns.PrivateDnsZoneRef {
+	if m != nil && m.PrivateDnsZone.IsSet() {
+		return &m.PrivateDnsZone.Value
+	}
+	return nil
+}
+
+func (m *AddressDnsSpecOptionalResponse) GetPrivateDnsZoneOr(val dns.PrivateDnsZoneRef) dns.PrivateDnsZoneRef {
+	if m != nil && m.PrivateDnsZone.IsSet() {
+		return m.PrivateDnsZone.Value
+	}
+	return val
+}
+
 func (m *AddressDnsSpecOptionalResponse) Clone() *AddressDnsSpecOptionalResponse {
 	if m == nil {
 		return nil
@@ -61,7 +81,24 @@ func (m *AddressDnsSpecOptionalResponse) Clone() *AddressDnsSpecOptionalResponse
 
 	clone := *m
 	clone.Ttl = *m.Ttl.Clone()
+	if clone.PrivateDnsZone.IsSet() {
+		clone.PrivateDnsZone.Value = *m.PrivateDnsZone.Value.Clone()
+	}
 	return &clone
+}
+
+func (m *AddressDnsSpecOptionalResponse) Parse(ctx context.Context) error {
+	if m == nil {
+		return nil
+	}
+
+	if m.PrivateDnsZone.IsSet() {
+		if err := m.PrivateDnsZone.Value.Parse(ctx); err != nil {
+			return reserrors.NewPathAccumulatorError("PrivateDnsZone", err)
+		}
+	}
+
+	return nil
 }
 
 // JSON methods
@@ -96,6 +133,13 @@ func (m *AddressDnsSpecOptionalResponse) encodeFields(e *jx.Encoder) error {
 
 	e.FieldStart("ptr")
 	e.Bool(m.Ptr)
+
+	if m.PrivateDnsZone.IsSet() {
+		e.FieldStart("privateDnsZone")
+		if err := m.PrivateDnsZone.Value.Encode(e); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -133,6 +177,14 @@ func (m *AddressDnsSpecOptionalResponse) Decode(d *jx.Decoder) error {
 			}
 
 			m.Ptr = v
+			return nil
+		case "privateDnsZone":
+			var v dns.PrivateDnsZoneRef
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.PrivateDnsZone.SetTo(v)
 			return nil
 		default:
 			return d.Skip()

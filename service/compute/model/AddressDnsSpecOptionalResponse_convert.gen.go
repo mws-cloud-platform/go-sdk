@@ -2,6 +2,10 @@
 
 package model
 
+import (
+	"go.mws.cloud/go-sdk/pkg/optional"
+)
+
 func AddressDnsSpecRequestToOptionalResponse(request *AddressDnsSpecRequest) (*AddressDnsSpecOptionalResponse, error) {
 	if request == nil {
 		return nil, nil
@@ -10,5 +14,8 @@ func AddressDnsSpecRequestToOptionalResponse(request *AddressDnsSpecRequest) (*A
 	response.Name = request.Name
 	response.Ttl = request.Ttl
 	response.Ptr = request.Ptr
+	if request.PrivateDnsZone != nil {
+		response.PrivateDnsZone = optional.NewOptional(*request.PrivateDnsZone)
+	}
 	return &response, nil
 }

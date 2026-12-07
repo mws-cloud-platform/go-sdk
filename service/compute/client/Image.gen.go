@@ -544,6 +544,7 @@ type UpsertImageResponse struct {
 	Response403 *commonmodel.ApiError
 	Response409 *commonmodel.ApiError
 	Response500 *commonmodel.ApiError
+	Response503 *commonmodel.ApiError
 
 	errorWrapper func(err error) error
 }
@@ -569,6 +570,9 @@ func (m *UpsertImageResponse) GetErr() (err error) {
 	}
 	if m.Response500 != nil {
 		return mwsinternalerrors.WrapAPIGenError(m.Code, m.Response500)
+	}
+	if m.Response503 != nil {
+		return mwsinternalerrors.WrapAPIGenError(m.Code, m.Response503)
 	}
 	return nil
 }

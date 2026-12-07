@@ -145,8 +145,7 @@ func IsPathAccumulatorError(err error) bool {
 }
 
 func NewPathAccumulatorError(path string, err error) *PathAccumulatorError {
-	var target *PathAccumulatorError
-	if errors.As(err, &target) {
+	if target, ok := errors.AsType[*PathAccumulatorError](err); ok {
 		if len(target.Path) != 0 && target.Path[0] != '[' {
 			path += "."
 		}

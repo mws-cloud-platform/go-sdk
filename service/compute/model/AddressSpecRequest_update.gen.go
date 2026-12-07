@@ -97,6 +97,14 @@ func (m *UpdateAddressSpecRequest) Parse(ctx context.Context) error {
 		}
 	}
 
+	if m.Dns.IsSet() {
+		for index := range m.Dns.Value {
+			if err := m.Dns.Value[index].Parse(ctx); err != nil {
+				return reserrors.NewPathAccumulatorError("Dns"+fmt.Sprint("[", index, "]"), err)
+			}
+		}
+	}
+
 	return nil
 }
 

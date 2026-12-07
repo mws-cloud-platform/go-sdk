@@ -3,10 +3,14 @@
 package model
 
 import (
+	"context"
+
 	"go.mws.cloud/go-sdk/pkg/apimodels/units/duration"
 
 	commonclient "go.mws.cloud/go-sdk/internal/client"
+	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/optional"
+	"go.mws.cloud/go-sdk/service/resources/references/dns"
 )
 
 type UpdateAddressDnsSpecRequest struct {
@@ -16,6 +20,8 @@ type UpdateAddressDnsSpecRequest struct {
 	Ttl optional.Optional[duration.Duration] `json:"ttl" yaml:"ttl"`
 	// Создать обратную DNS-запись
 	Ptr optional.Optional[bool] `json:"ptr" yaml:"ptr"`
+	// Приватная DNS-зона, в которой будет создана DNS-запись. Зона должна принадлежать проекту и сети IP-адреса
+	PrivateDnsZone optional.Optional[dns.PrivateDnsZoneRef] `json:"privateDnsZone" yaml:"privateDnsZone"`
 }
 
 func (m *AddressDnsSpecRequest) AsUpdateModel() UpdateAddressDnsSpecRequest {
@@ -23,6 +29,9 @@ func (m *AddressDnsSpecRequest) AsUpdateModel() UpdateAddressDnsSpecRequest {
 	u.Name = optional.NewOptional(m.GetName())
 	u.Ttl = optional.NewOptional(m.GetTtl())
 	u.Ptr = optional.NewOptional(m.GetPtr())
+	if m.PrivateDnsZone != nil {
+		u.PrivateDnsZone = optional.NewOptional(m.GetPrivateDnsZoneOr(dns.PrivateDnsZoneRef{}))
+	}
 	return u
 }
 
@@ -34,6 +43,7 @@ func (m *AddressDnsSpecRequest) Diff(src *AddressDnsSpecRequest) UpdateAddressDn
 		upd.Name = m.diffName(src)
 		upd.Ttl = m.diffTtl(src)
 		upd.Ptr = m.diffPtr(src)
+		upd.PrivateDnsZone = m.diffPrivateDnsZone(src)
 	}
 	return upd
 }
@@ -53,6 +63,9 @@ func (m *AddressDnsSpecRequest) WithChanges(u UpdateAddressDnsSpecRequest) Addre
 	if u.Ptr.IsSet() {
 		out.Ptr = u.Ptr.Value
 	}
+	if u.PrivateDnsZone.IsSet() {
+		out.PrivateDnsZone = new(u.PrivateDnsZone.Value)
+	}
 	return out
 }
 
@@ -60,7 +73,8 @@ func (m *AddressDnsSpecRequest) WithChanges(u UpdateAddressDnsSpecRequest) Addre
 func (m UpdateAddressDnsSpecRequest) HasChanges() bool {
 	return m.Name.Set ||
 		m.Ttl.Set ||
-		m.Ptr.Set
+		m.Ptr.Set ||
+		m.PrivateDnsZone.Set
 }
 
 // GetName is used in the merge functions
@@ -76,6 +90,20 @@ func (m *UpdateAddressDnsSpecRequest) SetName(name string) {
 	m.Name = optional.NewOptional(name)
 }
 
+func (m *UpdateAddressDnsSpecRequest) Parse(ctx context.Context) error {
+	if m == nil {
+		return nil
+	}
+
+	if m.PrivateDnsZone.IsSet() {
+		if err := m.PrivateDnsZone.Value.Parse(ctx); err != nil {
+			return reserrors.NewPathAccumulatorError("PrivateDnsZone", err)
+		}
+	}
+
+	return nil
+}
+
 func (m *AddressDnsSpecRequest) diffName(src *AddressDnsSpecRequest) optional.Optional[string] {
 	nilDiffers := src != nil && m == nil
 	return commonclient.DiffPrimitiveRequired(src.GetName(), m.GetName(), nilDiffers)
@@ -89,4 +117,9 @@ func (m *AddressDnsSpecRequest) diffTtl(src *AddressDnsSpecRequest) optional.Opt
 func (m *AddressDnsSpecRequest) diffPtr(src *AddressDnsSpecRequest) optional.Optional[bool] {
 	nilDiffers := src != nil && m == nil
 	return commonclient.DiffPrimitiveRequired(src.GetPtr(), m.GetPtr(), nilDiffers)
+}
+
+func (m *AddressDnsSpecRequest) diffPrivateDnsZone(src *AddressDnsSpecRequest) optional.Optional[dns.PrivateDnsZoneRef] {
+	nilDiffers := src != nil && m == nil
+	return commonclient.DiffPrimitiveNonRequired(src.GetPrivateDnsZone(), m.GetPrivateDnsZone(), nilDiffers)
 }

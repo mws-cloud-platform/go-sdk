@@ -478,6 +478,7 @@ type UpsertDiskBackupResponse struct {
 	Response409 *commonmodel.ApiError
 	Response412 *commonmodel.ApiError
 	Response500 *commonmodel.ApiError
+	Response503 *commonmodel.ApiError
 
 	errorWrapper func(err error) error
 }
@@ -506,6 +507,9 @@ func (m *UpsertDiskBackupResponse) GetErr() (err error) {
 	}
 	if m.Response500 != nil {
 		return mwsinternalerrors.WrapAPIGenError(m.Code, m.Response500)
+	}
+	if m.Response503 != nil {
+		return mwsinternalerrors.WrapAPIGenError(m.Code, m.Response503)
 	}
 	return nil
 }

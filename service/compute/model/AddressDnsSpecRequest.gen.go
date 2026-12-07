@@ -3,12 +3,15 @@
 package model
 
 import (
+	"context"
+
 	"github.com/go-faster/jx"
 	"go.mws.cloud/go-sdk/pkg/apimodels/units/duration"
 
 	"go.mws.cloud/go-sdk/internal/conv"
 	"go.mws.cloud/go-sdk/internal/decode"
 	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	"go.mws.cloud/go-sdk/service/resources/references/dns"
 )
 
 // Real OAPI model name: AddressDnsSpec
@@ -19,6 +22,8 @@ type AddressDnsSpecRequest struct {
 	Ttl duration.Duration `json:"ttl" yaml:"ttl"`
 	// Создать обратную DNS-запись
 	Ptr bool `json:"ptr" yaml:"ptr"`
+	// Приватная DNS-зона, в которой будет создана DNS-запись. Зона должна принадлежать проекту и сети IP-адреса
+	PrivateDnsZone *dns.PrivateDnsZoneRef `json:"privateDnsZone,omitempty" yaml:"privateDnsZone,omitempty"`
 }
 
 func (m *AddressDnsSpecRequest) GetName() string {
@@ -54,6 +59,24 @@ func (m *AddressDnsSpecRequest) SetPtr(val bool) {
 	m.Ptr = val
 }
 
+func (m *AddressDnsSpecRequest) GetPrivateDnsZone() *dns.PrivateDnsZoneRef {
+	if m != nil {
+		return m.PrivateDnsZone
+	}
+	return nil
+}
+
+func (m *AddressDnsSpecRequest) SetPrivateDnsZone(val *dns.PrivateDnsZoneRef) {
+	m.PrivateDnsZone = val
+}
+
+func (m *AddressDnsSpecRequest) GetPrivateDnsZoneOr(val dns.PrivateDnsZoneRef) dns.PrivateDnsZoneRef {
+	if m != nil && m.PrivateDnsZone != nil {
+		return *m.PrivateDnsZone
+	}
+	return val
+}
+
 func (m *AddressDnsSpecRequest) Clone() *AddressDnsSpecRequest {
 	if m == nil {
 		return nil
@@ -61,7 +84,20 @@ func (m *AddressDnsSpecRequest) Clone() *AddressDnsSpecRequest {
 
 	clone := *m
 	clone.Ttl = *m.Ttl.Clone()
+	clone.PrivateDnsZone = m.PrivateDnsZone.Clone()
 	return &clone
+}
+
+func (m *AddressDnsSpecRequest) Parse(ctx context.Context) error {
+	if m == nil {
+		return nil
+	}
+
+	if err := m.PrivateDnsZone.Parse(ctx); err != nil {
+		return reserrors.NewPathAccumulatorError("PrivateDnsZone", err)
+	}
+
+	return nil
 }
 
 // JSON methods
@@ -96,6 +132,13 @@ func (m *AddressDnsSpecRequest) encodeFields(e *jx.Encoder) error {
 
 	e.FieldStart("ptr")
 	e.Bool(m.Ptr)
+
+	if m.PrivateDnsZone != nil {
+		e.FieldStart("privateDnsZone")
+		if err := m.PrivateDnsZone.Encode(e); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -141,6 +184,14 @@ func (m *AddressDnsSpecRequest) Decode(d *jx.Decoder) error {
 
 			m.Ptr = v
 			requiredFilled["ptr"] = true
+			return nil
+		case "privateDnsZone":
+			var v dns.PrivateDnsZoneRef
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.PrivateDnsZone = &v
 			return nil
 		default:
 			return d.Skip()

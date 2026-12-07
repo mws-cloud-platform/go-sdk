@@ -9,6 +9,7 @@ import (
 	"go.mws.cloud/go-sdk/internal/conv"
 	"go.mws.cloud/go-sdk/internal/decode"
 	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	"go.mws.cloud/go-sdk/service/resources/references/dns"
 )
 
 // Real OAPI model name: VirtualMachineAddressDnsStatus
@@ -19,6 +20,8 @@ type VirtualMachineAddressDnsStatusResponse struct {
 	Ttl duration.Duration `json:"ttl" yaml:"ttl"`
 	// Создать обратную DNS-запись
 	Ptr bool `json:"ptr" yaml:"ptr"`
+	// Приватная DNS-зона, в которой находится DNS-запись
+	PrivateDnsZone *dns.PrivateDnsZoneID `json:"privateDnsZone,omitempty" yaml:"privateDnsZone,omitempty"`
 }
 
 func (m *VirtualMachineAddressDnsStatusResponse) GetName() string {
@@ -54,6 +57,24 @@ func (m *VirtualMachineAddressDnsStatusResponse) SetPtr(val bool) {
 	m.Ptr = val
 }
 
+func (m *VirtualMachineAddressDnsStatusResponse) GetPrivateDnsZone() *dns.PrivateDnsZoneID {
+	if m != nil {
+		return m.PrivateDnsZone
+	}
+	return nil
+}
+
+func (m *VirtualMachineAddressDnsStatusResponse) SetPrivateDnsZone(val *dns.PrivateDnsZoneID) {
+	m.PrivateDnsZone = val
+}
+
+func (m *VirtualMachineAddressDnsStatusResponse) GetPrivateDnsZoneOr(val dns.PrivateDnsZoneID) dns.PrivateDnsZoneID {
+	if m != nil && m.PrivateDnsZone != nil {
+		return *m.PrivateDnsZone
+	}
+	return val
+}
+
 func (m *VirtualMachineAddressDnsStatusResponse) Clone() *VirtualMachineAddressDnsStatusResponse {
 	if m == nil {
 		return nil
@@ -61,6 +82,7 @@ func (m *VirtualMachineAddressDnsStatusResponse) Clone() *VirtualMachineAddressD
 
 	clone := *m
 	clone.Ttl = *m.Ttl.Clone()
+	clone.PrivateDnsZone = m.PrivateDnsZone.Clone()
 	return &clone
 }
 
@@ -96,6 +118,13 @@ func (m *VirtualMachineAddressDnsStatusResponse) encodeFields(e *jx.Encoder) err
 
 	e.FieldStart("ptr")
 	e.Bool(m.Ptr)
+
+	if m.PrivateDnsZone != nil {
+		e.FieldStart("privateDnsZone")
+		if err := m.PrivateDnsZone.Encode(e); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -133,6 +162,14 @@ func (m *VirtualMachineAddressDnsStatusResponse) Decode(d *jx.Decoder) error {
 			}
 
 			m.Ptr = v
+			return nil
+		case "privateDnsZone":
+			var v dns.PrivateDnsZoneID
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.PrivateDnsZone = &v
 			return nil
 		default:
 			return d.Skip()

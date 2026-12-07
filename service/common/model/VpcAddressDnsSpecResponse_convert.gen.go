@@ -10,5 +10,6 @@ func VpcAddressDnsSpecRequestToResponse(request *VpcAddressDnsSpecRequest) (*Vpc
 	response.Name = request.Name
 	response.Ttl = request.Ttl
 	response.Ptr = request.Ptr
+	response.PrivateDnsZone = request.PrivateDnsZone
 	return &response, nil
 }
