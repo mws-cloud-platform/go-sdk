@@ -99,7 +99,7 @@ func (x *BackupSugared) waitDeleteBackup(ctx context.Context, request GetBackupR
 	return err
 }
 
-// GetBackup returns info about the specified backup.
+// GetBackup возвращает информацию о запрашиваемой резервной копии.
 //
 // Путь: GET /mmysql/v1/projects/{project}/clusters/{cluster}/backups/{backup}
 func (x *BackupSugared) GetBackup(ctx context.Context, request GetBackupRequest, opts ...Option) (*model.BackupOptionalResponse, error) {

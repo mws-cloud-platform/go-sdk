@@ -11,11 +11,11 @@ import (
 
 	"go.mws.cloud/go-sdk/internal/conv"
 	"go.mws.cloud/go-sdk/internal/decode"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
-	resparsers "go.mws.cloud/go-sdk/internal/resources/parsers"
 	valuesctx "go.mws.cloud/go-sdk/pkg/context/values"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 	resifaces "go.mws.cloud/go-sdk/pkg/resources/interfaces"
 	resmodels "go.mws.cloud/go-sdk/pkg/resources/models"
+	resparsers "go.mws.cloud/go-sdk/pkg/resources/parsers"
 )
 
 var (

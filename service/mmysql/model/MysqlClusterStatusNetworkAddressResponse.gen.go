@@ -9,16 +9,19 @@ import (
 	"go.mws.cloud/go-sdk/pkg/apimodels/ipaddress"
 
 	"go.mws.cloud/go-sdk/internal/conv"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 	"go.mws.cloud/go-sdk/service/resources/references/vpc"
 )
 
 // Описание ip адреса для доступа к кластеру
 // Real OAPI model name: MysqlClusterStatusNetworkAddress
 type MysqlClusterStatusNetworkAddressResponse struct {
-	Address *vpc.AddressRef      `json:"address,omitempty" yaml:"address,omitempty"`
-	Subnet  *vpc.SubnetRef       `json:"subnet,omitempty" yaml:"subnet,omitempty"`
-	Ip      *ipaddress.IPAddress `json:"ip,omitempty" yaml:"ip,omitempty"`
+	// Идентификатор ресурса адреса (`vpc/AddressId`).
+	Address *vpc.AddressRef `json:"address,omitempty" yaml:"address,omitempty"`
+	// Идентификатор подсети (`vpc/SubnetId`), в которой размещен адрес.
+	Subnet *vpc.SubnetRef `json:"subnet,omitempty" yaml:"subnet,omitempty"`
+	// IP-адрес.
+	Ip *ipaddress.IPAddress `json:"ip,omitempty" yaml:"ip,omitempty"`
 	// Описание внешнего ip адреса для доступа к кластеру
 	External *MysqlClusterStatusNetworkExternalAddressResponse `json:"external,omitempty" yaml:"external,omitempty"`
 }

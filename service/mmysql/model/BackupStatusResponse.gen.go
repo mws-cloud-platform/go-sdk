@@ -10,18 +10,23 @@ import (
 
 	"go.mws.cloud/go-sdk/internal/conv"
 	"go.mws.cloud/go-sdk/internal/decode"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 	commonmodel "go.mws.cloud/go-sdk/service/common/model"
 )
 
 // Real OAPI model name: BackupStatus
 type BackupStatusResponse struct {
 	commonmodel.ResourceStatusResponse `yaml:"-,inline"`
-	StartTime                          *time.Time         `json:"startTime,omitempty" yaml:"startTime,omitempty"`
-	FinishTime                         *time.Time         `json:"finishTime,omitempty" yaml:"finishTime,omitempty"`
-	UncompressedSize                   *bytesize.ByteSize `json:"uncompressedSize,omitempty" yaml:"uncompressedSize,omitempty"`
-	CompressedSize                     *bytesize.ByteSize `json:"compressedSize,omitempty" yaml:"compressedSize,omitempty"`
-	BackupTrigger                      *BackupTrigger     `json:"backupTrigger,omitempty" yaml:"backupTrigger,omitempty"`
+	// Время начала создания резервной копии.
+	StartTime *time.Time `json:"startTime,omitempty" yaml:"startTime,omitempty"`
+	// Время завершения создания резервной копии.
+	FinishTime *time.Time `json:"finishTime,omitempty" yaml:"finishTime,omitempty"`
+	// Объем данных в резервной копии до сжатия.
+	UncompressedSize *bytesize.ByteSize `json:"uncompressedSize,omitempty" yaml:"uncompressedSize,omitempty"`
+	// Объем резервной копии после сжатия.
+	CompressedSize *bytesize.ByteSize `json:"compressedSize,omitempty" yaml:"compressedSize,omitempty"`
+	// Инициатор создания резервной копии: `AUTOMATIC` — автоматически (по расписанию), `USER` — вручную пользователем.
+	BackupTrigger *BackupTrigger `json:"backupTrigger,omitempty" yaml:"backupTrigger,omitempty"`
 }
 
 func (m *BackupStatusResponse) GetReady() commonmodel.ResourceStatusReadyResponse {

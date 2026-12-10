@@ -3,9 +3,6 @@
 package model
 
 import (
-	"context"
-
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/optional"
 	commonmodel "go.mws.cloud/go-sdk/service/common/model"
 )
@@ -58,20 +55,6 @@ func (m *PrivateDnsZoneRequest) WithChanges(u UpdatePrivateDnsZoneRequest) Priva
 func (m UpdatePrivateDnsZoneRequest) HasChanges() bool {
 	return m.Metadata.Set ||
 		m.Spec.Set
-}
-
-func (m *UpdatePrivateDnsZoneRequest) Parse(ctx context.Context) error {
-	if m == nil {
-		return nil
-	}
-
-	if m.Spec.IsSet() {
-		if err := m.Spec.Value.Parse(ctx); err != nil {
-			return reserrors.NewPathAccumulatorError("Spec", err)
-		}
-	}
-
-	return nil
 }
 
 func (m *PrivateDnsZoneRequest) diffMetadata(src *PrivateDnsZoneRequest) optional.OptionalNil[commonmodel.UpdateCommonTypedResourceMetadataRequest] {

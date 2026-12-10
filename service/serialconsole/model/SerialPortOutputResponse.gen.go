@@ -10,8 +10,8 @@ import (
 
 	"go.mws.cloud/go-sdk/internal/conv"
 	"go.mws.cloud/go-sdk/internal/decode"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/apimodels/sensitive"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 )
 
 // Описание протокола обмена для console proxy.

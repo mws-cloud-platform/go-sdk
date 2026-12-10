@@ -18,13 +18,6 @@ func PrivateDnsZoneTypeRequestToOptionalResponse(request *PrivateDnsZoneTypeRequ
 		}
 		response.Authority = optional.NewOptionalNil(*tmpAuthority)
 	}
-	if request.Peered != nil {
-		tmpPeered, err := PrivateDnsPeeredZoneRequestToOptionalResponse(request.Peered)
-		if err != nil {
-			return nil, err
-		}
-		response.Peered = optional.NewOptionalNil(*tmpPeered)
-	}
 	if request.PublicResolver != nil {
 		response.PublicResolver = optional.NewOptional(request.PublicResolver)
 	}

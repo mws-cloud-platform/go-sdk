@@ -7,8 +7,8 @@ import (
 	"go.mws.cloud/go-sdk/pkg/apimodels/cidraddress"
 
 	"go.mws.cloud/go-sdk/internal/conv"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/optional"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 )
 
 // Правило фильтрации операций над артефактами на основе IP адреса клиента. Правило работает дополнительно к проверкам доступа на основе ролевой модели.

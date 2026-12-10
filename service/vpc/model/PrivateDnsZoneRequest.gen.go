@@ -3,12 +3,10 @@
 package model
 
 import (
-	"context"
-
 	"github.com/go-faster/jx"
 
 	"go.mws.cloud/go-sdk/internal/conv"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 	commonmodel "go.mws.cloud/go-sdk/service/common/model"
 )
 
@@ -59,18 +57,6 @@ func (m *PrivateDnsZoneRequest) Clone() *PrivateDnsZoneRequest {
 	clone.Metadata = m.Metadata.Clone()
 	clone.Spec = *m.Spec.Clone()
 	return &clone
-}
-
-func (m *PrivateDnsZoneRequest) Parse(ctx context.Context) error {
-	if m == nil {
-		return nil
-	}
-
-	if err := m.Spec.Parse(ctx); err != nil {
-		return reserrors.NewPathAccumulatorError("Spec", err)
-	}
-
-	return nil
 }
 
 // JSON methods

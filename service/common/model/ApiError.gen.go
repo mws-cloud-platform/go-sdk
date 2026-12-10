@@ -13,9 +13,9 @@ import (
 	"go.mws.cloud/go-sdk/internal/conv"
 	"go.mws.cloud/go-sdk/internal/decode"
 	mwsinternalerrors "go.mws.cloud/go-sdk/internal/errors"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	mwserrors "go.mws.cloud/go-sdk/mws/errors"
 	"go.mws.cloud/go-sdk/pkg/backoff"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 )
 
 // Описание ошибки (если HTTP-статус отличен от 2xx)

@@ -353,6 +353,23 @@ func decodeGetImageResponse(resp *http.Response) (*client.GetImageResponse, erro
 			_, _ = io.Copy(io.Discard, resp.Body)
 			return nil, clienterrors.InvalidContentType(ct)
 		}
+	case 412:
+		switch ct {
+		case "application/json":
+			result := &client.GetImageResponse{
+				Code:        resp.StatusCode,
+				Response412: &commonmodel.ApiError{},
+			}
+
+			if err = devpclient.ReadJSON(resp.Body, result.Response412); err != nil {
+				return nil, clienterrors.NewDecodeBodyError(ct, err)
+			}
+
+			return result, nil
+		default:
+			_, _ = io.Copy(io.Discard, resp.Body)
+			return nil, clienterrors.InvalidContentType(ct)
+		}
 	case 500:
 		switch ct {
 		case "application/json":
@@ -447,6 +464,23 @@ func decodeUpsertImageResponse(resp *http.Response) (*client.UpsertImageResponse
 			}
 
 			if err = devpclient.ReadJSON(resp.Body, result.Response409); err != nil {
+				return nil, clienterrors.NewDecodeBodyError(ct, err)
+			}
+
+			return result, nil
+		default:
+			_, _ = io.Copy(io.Discard, resp.Body)
+			return nil, clienterrors.InvalidContentType(ct)
+		}
+	case 412:
+		switch ct {
+		case "application/json":
+			result := &client.UpsertImageResponse{
+				Code:        resp.StatusCode,
+				Response412: &commonmodel.ApiError{},
+			}
+
+			if err = devpclient.ReadJSON(resp.Body, result.Response412); err != nil {
 				return nil, clienterrors.NewDecodeBodyError(ct, err)
 			}
 

@@ -110,7 +110,7 @@ func (c *Iceberg) headerListIcebergCatalogs(req *http.Request, request *client.L
 	req.Header.Add("Authorization", conv.StringToString(request.Authorization.Value()))
 }
 
-// DeleteIcebergCatalog удаление Iceberg-каталога. В каталоге не должно оставаться связанных сущностей.
+// DeleteIcebergCatalog удаляет Iceberg-каталог со всеми его пространствами имен, таблицами и представлениями. Бакет Object Storage сохраняется. После удаления каталога в бакете могут остаться его файлы данных и метаданных.
 // Гарантируется, что либо будет заполнено одно из полей ответа, либо вернется ошибка.
 //
 // Путь: DELETE /metastore/v1/projects/{project}/icebergCatalogs/{catalogName}

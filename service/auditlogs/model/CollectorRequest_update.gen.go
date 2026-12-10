@@ -5,8 +5,8 @@ package model
 import (
 	"context"
 
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/optional"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 )
 
 type UpdateCollectorRequest struct {

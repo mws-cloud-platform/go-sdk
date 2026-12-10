@@ -7,7 +7,7 @@ import (
 
 	"go.mws.cloud/go-sdk/internal/conv"
 	"go.mws.cloud/go-sdk/internal/decode"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 )
 
 // Дополнительные специфичные опции доставки контента для ресурса CDN. Могут различаться в зависимости от локации (location). Наличие опции переопределяет соответствующую опцию ресурса CDN. Исключение — настройки перезаписи URI (опция rewrite)

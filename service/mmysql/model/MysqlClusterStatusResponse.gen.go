@@ -8,8 +8,7 @@ import (
 	"github.com/go-faster/jx"
 
 	"go.mws.cloud/go-sdk/internal/conv"
-	"go.mws.cloud/go-sdk/internal/decode"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 	commonmodel "go.mws.cloud/go-sdk/service/common/model"
 	"go.mws.cloud/go-sdk/service/resources/references/rm"
 )
@@ -18,7 +17,7 @@ import (
 type MysqlClusterStatusResponse struct {
 	commonmodel.ResourceStatusResponse `yaml:"-,inline"`
 	// Состояние кластера
-	//   - `CREATING`     - Создаётся
+	//   - `CREATING`     - Создается
 	//   - `RUNNING`      - Работает в штатном режиме
 	//   - `STOPPING`     - Останавливается
 	//   - `STOPPED`      - Остановлен
@@ -26,8 +25,8 @@ type MysqlClusterStatusResponse struct {
 	//   - `UPDATING`     - Выполняется обновление
 	//   - `ERROR`        - Произошла ошибка, требуется участие команды поддержки
 	//   - `DELETING`     - Удаляется
-	//   - `DELETED`      - Удалён
-	//   - `UNIDENTIFIED` - Не удаётся определить статус
+	//   - `DELETED`      - Удален
+	//   - `UNIDENTIFIED` - Не удается определить статус
 	//   - `RESTORING`    - Восстанавливается
 	//   - `MAINTENANCE`  - Ведутся работы по тех.обслуживанию
 	State *MysqlClusterStatusState `json:"state,omitempty" yaml:"state,omitempty"`
@@ -35,17 +34,19 @@ type MysqlClusterStatusResponse struct {
 	//   - `ALIVE`    - Полностью работоспособен
 	//   - `DEGRADED` - Деградирует (некоторые, но не все, экземпляры неработоспособны)
 	//   - `FAILED`   - Неработоспособен
-	//   - `UNKNOWN`  - Не удаётся определить состояние кластера
-	Health  *MysqlClusterStatusHealth `json:"health,omitempty" yaml:"health,omitempty"`
-	Message *string                   `json:"message,omitempty" yaml:"message,omitempty"`
+	//   - `UNKNOWN`  - Не удается определить состояние кластера
+	Health *MysqlClusterStatusHealth `json:"health,omitempty" yaml:"health,omitempty"`
 	// Регион, которому принадлежит кластер.
 	Region *rm.RegionID `json:"region,omitempty" yaml:"region,omitempty"`
 	// Описание ip адресов для доступа к кластеру
-	Network           *MysqlClusterStatusNetworkResponse     `json:"network,omitempty" yaml:"network,omitempty"`
-	Instances         []MysqlClusterStatusInstanceResponse   `json:"instances,omitempty" yaml:"instances,omitempty"`
+	Network *MysqlClusterStatusNetworkResponse `json:"network,omitempty" yaml:"network,omitempty"`
+	// Узлы кластера и их состояние.
+	Instances []MysqlClusterStatusInstanceResponse `json:"instances,omitempty" yaml:"instances,omitempty"`
+	// Окно технического обслуживания кластера.
 	MaintenanceWindow *commonmodel.MaintenanceWindowResponse `json:"maintenanceWindow,omitempty" yaml:"maintenanceWindow,omitempty"`
 	// Фактические параметры для автоматического резервного копирования.
-	Backup           *MysqlClusterStatusBackupResponse           `json:"backup,omitempty" yaml:"backup,omitempty"`
+	Backup *MysqlClusterStatusBackupResponse `json:"backup,omitempty" yaml:"backup,omitempty"`
+	// Шаблон ресурсной конфигурации узлов кластера.
 	InstanceTemplate *MysqlClusterStatusInstanceTemplateResponse `json:"instanceTemplate,omitempty" yaml:"instanceTemplate,omitempty"`
 }
 
@@ -80,20 +81,6 @@ func (m *MysqlClusterStatusResponse) GetHealth() *MysqlClusterStatusHealth {
 func (m *MysqlClusterStatusResponse) GetHealthOr(val MysqlClusterStatusHealth) MysqlClusterStatusHealth {
 	if m != nil && m.Health != nil {
 		return *m.Health
-	}
-	return val
-}
-
-func (m *MysqlClusterStatusResponse) GetMessage() *string {
-	if m != nil {
-		return m.Message
-	}
-	return nil
-}
-
-func (m *MysqlClusterStatusResponse) GetMessageOr(val string) string {
-	if m != nil && m.Message != nil {
-		return *m.Message
 	}
 	return val
 }
@@ -197,10 +184,6 @@ func (m *MysqlClusterStatusResponse) Clone() *MysqlClusterStatusResponse {
 		cloneHealth := *m.Health
 		clone.Health = &cloneHealth
 	}
-	if m.Message != nil {
-		cloneMessage := *m.Message
-		clone.Message = &cloneMessage
-	}
 	clone.Region = m.Region.Clone()
 	clone.Network = m.Network.Clone()
 	if m.Instances != nil {
@@ -272,11 +255,6 @@ func (m *MysqlClusterStatusResponse) encodeFields(e *jx.Encoder) error {
 		if err := m.Health.Encode(e); err != nil {
 			return err
 		}
-	}
-
-	if m.Message != nil {
-		e.FieldStart("message")
-		e.Str(*m.Message)
 	}
 
 	if m.Region != nil {
@@ -361,14 +339,6 @@ func (m *MysqlClusterStatusResponse) Decode(d *jx.Decoder) error {
 			}
 
 			m.Health = &v
-			return nil
-		case "message":
-			v, err := decode.Str(d)
-			if err != nil {
-				return err
-			}
-
-			m.Message = &v
 			return nil
 		case "region":
 			var v rm.RegionID

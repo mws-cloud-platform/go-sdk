@@ -191,7 +191,7 @@ func (c *Backup) headerDeleteBackup(req *http.Request, request *client.DeleteBac
 	}
 }
 
-// GetBackup returns info about the specified backup.
+// GetBackup возвращает информацию о запрашиваемой резервной копии.
 // Гарантируется, что либо будет заполнено одно из полей ответа, либо вернется ошибка.
 //
 // Путь: GET /mmysql/v1/projects/{project}/clusters/{cluster}/backups/{backup}

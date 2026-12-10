@@ -251,6 +251,23 @@ func decodeGetDiskResponse(resp *http.Response) (*client.GetDiskResponse, error)
 			_, _ = io.Copy(io.Discard, resp.Body)
 			return nil, clienterrors.InvalidContentType(ct)
 		}
+	case 412:
+		switch ct {
+		case "application/json":
+			result := &client.GetDiskResponse{
+				Code:        resp.StatusCode,
+				Response412: &commonmodel.ApiError{},
+			}
+
+			if err = devpclient.ReadJSON(resp.Body, result.Response412); err != nil {
+				return nil, clienterrors.NewDecodeBodyError(ct, err)
+			}
+
+			return result, nil
+		default:
+			_, _ = io.Copy(io.Discard, resp.Body)
+			return nil, clienterrors.InvalidContentType(ct)
+		}
 	case 500:
 		switch ct {
 		case "application/json":
@@ -345,6 +362,23 @@ func decodeUpsertDiskResponse(resp *http.Response) (*client.UpsertDiskResponse, 
 			}
 
 			if err = devpclient.ReadJSON(resp.Body, result.Response409); err != nil {
+				return nil, clienterrors.NewDecodeBodyError(ct, err)
+			}
+
+			return result, nil
+		default:
+			_, _ = io.Copy(io.Discard, resp.Body)
+			return nil, clienterrors.InvalidContentType(ct)
+		}
+	case 412:
+		switch ct {
+		case "application/json":
+			result := &client.UpsertDiskResponse{
+				Code:        resp.StatusCode,
+				Response412: &commonmodel.ApiError{},
+			}
+
+			if err = devpclient.ReadJSON(resp.Body, result.Response412); err != nil {
 				return nil, clienterrors.NewDecodeBodyError(ct, err)
 			}
 

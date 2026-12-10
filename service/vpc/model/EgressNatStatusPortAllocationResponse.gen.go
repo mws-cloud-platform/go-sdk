@@ -8,7 +8,7 @@ import (
 	unitsrange "go.mws.cloud/go-sdk/pkg/apimodels/units/range"
 
 	"go.mws.cloud/go-sdk/internal/conv"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 )
 
 // Описывает примененные настройки управления портами.

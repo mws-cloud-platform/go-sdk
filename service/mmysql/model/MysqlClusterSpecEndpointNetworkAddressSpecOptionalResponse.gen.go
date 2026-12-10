@@ -8,13 +8,14 @@ import (
 	"github.com/go-faster/jx"
 
 	"go.mws.cloud/go-sdk/internal/conv"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 	"go.mws.cloud/go-sdk/service/resources/references/vpc"
 )
 
-// Идентификатор ресурса subnet пользователя, в который будет трансляция адресов из service-vpc.
+// Идентификатор ресурса subnet пользователя, в который будет трансляция адресов из VPC.
 // Real OAPI model name: MysqlClusterSpecEndpointNetworkAddressSpec
 type MysqlClusterSpecEndpointNetworkAddressSpecOptionalResponse struct {
+	// Идентификатор подсети пользователя (`vpc/SubnetId`).
 	Subnet vpc.SubnetRef `json:"subnet" yaml:"subnet"`
 }
 

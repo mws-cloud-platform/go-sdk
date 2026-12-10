@@ -7,7 +7,7 @@ import (
 
 	"go.mws.cloud/go-sdk/internal/conv"
 	"go.mws.cloud/go-sdk/internal/decode"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 )
 
 // Настройка работы с CORS. Определяет значение заголовка `Access-Control-Allow-Origin`. Если не задано - CORS выключен

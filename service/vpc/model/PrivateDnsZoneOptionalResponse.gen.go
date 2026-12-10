@@ -3,14 +3,12 @@
 package model
 
 import (
-	"context"
-
 	"github.com/go-faster/jx"
 
 	"go.mws.cloud/go-sdk/internal/conv"
 	"go.mws.cloud/go-sdk/internal/decode"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/optional"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 	commonmodel "go.mws.cloud/go-sdk/service/common/model"
 )
 
@@ -104,22 +102,6 @@ func (m *PrivateDnsZoneOptionalResponse) Clone() *PrivateDnsZoneOptionalResponse
 	clone.Spec = *m.Spec.Clone()
 	clone.Status = m.Status.Clone()
 	return &clone
-}
-
-func (m *PrivateDnsZoneOptionalResponse) Parse(ctx context.Context) error {
-	if m == nil {
-		return nil
-	}
-
-	if err := m.Spec.Parse(ctx); err != nil {
-		return reserrors.NewPathAccumulatorError("Spec", err)
-	}
-
-	if err := m.Status.Parse(ctx); err != nil {
-		return reserrors.NewPathAccumulatorError("Status", err)
-	}
-
-	return nil
 }
 
 // JSON methods

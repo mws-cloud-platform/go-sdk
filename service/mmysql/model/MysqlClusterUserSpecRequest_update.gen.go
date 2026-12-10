@@ -9,6 +9,7 @@ import (
 )
 
 type UpdateMysqlClusterUserSpecRequest struct {
+	// Пароль пользователя: от 8 до 128 видимых ASCII-символов (без пробела).
 	Password optional.Optional[sensitive.Sensitive[string]] `json:"password" yaml:"password"`
 }
 

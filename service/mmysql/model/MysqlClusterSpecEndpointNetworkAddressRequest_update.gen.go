@@ -6,15 +6,15 @@ import (
 	"context"
 
 	commonclient "go.mws.cloud/go-sdk/internal/client"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/optional"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 	"go.mws.cloud/go-sdk/service/resources/references/vpc"
 )
 
 type UpdateMysqlClusterSpecEndpointNetworkAddressRequest struct {
-	// Идентификатор адреса, в который будет трансляция из service-vpc.
+	// Идентификатор адреса, в который будет трансляция из VPC.
 	Ref optional.Optional[vpc.AddressRef] `json:"ref" yaml:"ref"`
-	// Описание subnet пользователя, в который будет трансляция из service-vpc.
+	// Описание subnet пользователя, в который будет трансляция из VPC.
 	Spec optional.OptionalNil[UpdateMysqlClusterSpecEndpointNetworkAddressSpecRequest] `json:"spec" yaml:"spec"`
 	// Описание адреса для внешнего подключения к кластеру.
 	ExternalAccess optional.OptionalNil[UpdateMysqlClusterSpecEndpointNetworkAddressExternalAccessSpecRequest] `json:"externalAccess" yaml:"externalAccess"`

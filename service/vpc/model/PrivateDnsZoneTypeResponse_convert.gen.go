@@ -12,11 +12,6 @@ func PrivateDnsZoneTypeRequestToResponse(request *PrivateDnsZoneTypeRequest) (*P
 		return nil, err
 	}
 	response.Authority = tmpAuthority
-	tmpPeered, err := PrivateDnsPeeredZoneRequestToResponse(request.Peered)
-	if err != nil {
-		return nil, err
-	}
-	response.Peered = tmpPeered
 	response.PublicResolver = request.PublicResolver
 	return &response, nil
 }

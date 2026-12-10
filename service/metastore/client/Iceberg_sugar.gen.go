@@ -52,7 +52,7 @@ func (x *IcebergSugared) respHandlerListIcebergCatalogs(resp *ListIcebergCatalog
 	return nil, mwserrors.NewAPIError(resp.Code, mwserrors.Unknown, "unexpected result")
 }
 
-// DeleteIcebergCatalog удаление Iceberg-каталога. В каталоге не должно оставаться связанных сущностей.
+// DeleteIcebergCatalog удаляет Iceberg-каталог со всеми его пространствами имен, таблицами и представлениями. Бакет Object Storage сохраняется. После удаления каталога в бакете могут остаться его файлы данных и метаданных.
 //
 // Путь: DELETE /metastore/v1/projects/{project}/icebergCatalogs/{catalogName}
 func (x *IcebergSugared) DeleteIcebergCatalog(ctx context.Context, request DeleteIcebergCatalogRequest, opts ...Option) error {

@@ -8,7 +8,7 @@ import (
 	"go.mws.cloud/go-sdk/pkg/apimodels/units/duration"
 
 	"go.mws.cloud/go-sdk/internal/conv"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 )
 
 func (m UpdateAuditLogsStorageSpecRequest) MarshalJSON() ([]byte, error) {

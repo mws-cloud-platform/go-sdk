@@ -18,7 +18,7 @@ type Iceberg interface {
 	//
 	// Путь: GET /metastore/v1/projects/{project}/icebergCatalogs
 	ListIcebergCatalogs(context.Context, ListIcebergCatalogsRequest) (*ListIcebergCatalogsResponse, error)
-	// DeleteIcebergCatalog удаление Iceberg-каталога. В каталоге не должно оставаться связанных сущностей.
+	// DeleteIcebergCatalog удаляет Iceberg-каталог со всеми его пространствами имен, таблицами и представлениями. Бакет Object Storage сохраняется. После удаления каталога в бакете могут остаться его файлы данных и метаданных.
 	//
 	// Путь: DELETE /metastore/v1/projects/{project}/icebergCatalogs/{catalogName}
 	DeleteIcebergCatalog(context.Context, DeleteIcebergCatalogRequest) (*DeleteIcebergCatalogResponse, error)

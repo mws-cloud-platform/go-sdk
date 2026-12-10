@@ -9,15 +9,17 @@ import (
 	"go.mws.cloud/go-sdk/pkg/apimodels/ipaddress"
 
 	"go.mws.cloud/go-sdk/internal/conv"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 	"go.mws.cloud/go-sdk/service/resources/references/vpc"
 )
 
 // Описание внешнего ip адреса для доступа к кластеру
 // Real OAPI model name: MysqlClusterStatusNetworkExternalAddress
 type MysqlClusterStatusNetworkExternalAddressResponse struct {
+	// Идентификатор ресурса внешнего адреса (`vpc/ExternalAddressId`).
 	Address *vpc.ExternalAddressRef `json:"address,omitempty" yaml:"address,omitempty"`
-	Ip      *ipaddress.IPAddress    `json:"ip,omitempty" yaml:"ip,omitempty"`
+	// Внешний IP-адрес.
+	Ip *ipaddress.IPAddress `json:"ip,omitempty" yaml:"ip,omitempty"`
 }
 
 func (m *MysqlClusterStatusNetworkExternalAddressResponse) GetAddress() *vpc.ExternalAddressRef {

@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/resources/interfaces"
 )
 

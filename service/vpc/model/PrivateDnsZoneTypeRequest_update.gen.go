@@ -3,20 +3,16 @@
 package model
 
 import (
-	"context"
 	"encoding/json"
 	"slices"
 
 	commonclient "go.mws.cloud/go-sdk/internal/client"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/optional"
 )
 
 type UpdatePrivateDnsZoneTypeRequest struct {
 	// Описание приватной DNS-зоны типа Authority
 	Authority optional.OptionalNil[UpdatePrivateDnsAuthorityZoneRequest] `json:"authority" yaml:"authority"`
-	// Описание приватной DNS-зоны типа Peered
-	Peered optional.OptionalNil[UpdatePrivateDnsPeeredZoneRequest] `json:"peered" yaml:"peered"`
 	// Пустой объект, обозначающий зону, использующую публичные резолверы
 	PublicResolver optional.Optional[json.RawMessage] `json:"publicResolver" yaml:"publicResolver"`
 }
@@ -25,9 +21,6 @@ func (m *PrivateDnsZoneTypeRequest) AsUpdateModel() UpdatePrivateDnsZoneTypeRequ
 	var u UpdatePrivateDnsZoneTypeRequest
 	if m.Authority != nil {
 		u.Authority = optional.NewOptionalNil(m.Authority.AsUpdateModel())
-	}
-	if m.Peered != nil {
-		u.Peered = optional.NewOptionalNil(m.Peered.AsUpdateModel())
 	}
 	if m.PublicResolver != nil {
 		u.PublicResolver = optional.NewOptional(m.GetPublicResolverOr([]byte(`""`)))
@@ -41,7 +34,6 @@ func (m *PrivateDnsZoneTypeRequest) Diff(src *PrivateDnsZoneTypeRequest) UpdateP
 	upd := UpdatePrivateDnsZoneTypeRequest{}
 	if !nilDiffers {
 		upd.Authority = m.diffAuthority(src)
-		upd.Peered = m.diffPeered(src)
 		upd.PublicResolver = m.diffPublicResolver(src)
 	}
 	return upd
@@ -58,11 +50,6 @@ func (m *PrivateDnsZoneTypeRequest) WithChanges(u UpdatePrivateDnsZoneTypeReques
 	} else if u.Authority.IsNull() {
 		out.Authority = nil
 	}
-	if u.Peered.IsSet() {
-		out.Peered = new(out.Peered.WithChanges(u.Peered.Value))
-	} else if u.Peered.IsNull() {
-		out.Peered = nil
-	}
 	if u.PublicResolver.IsSet() {
 		out.PublicResolver = slices.Clone(u.PublicResolver.Value)
 	}
@@ -72,38 +59,13 @@ func (m *PrivateDnsZoneTypeRequest) WithChanges(u UpdatePrivateDnsZoneTypeReques
 // HasChanges returns true if any field has Set == true
 func (m UpdatePrivateDnsZoneTypeRequest) HasChanges() bool {
 	return m.Authority.Set ||
-		m.Peered.Set ||
 		m.PublicResolver.Set
-}
-
-func (m *UpdatePrivateDnsZoneTypeRequest) Parse(ctx context.Context) error {
-	if m == nil {
-		return nil
-	}
-
-	if m.Peered.IsSet() && !m.Peered.IsNull() {
-		if err := m.Peered.Value.Parse(ctx); err != nil {
-			return reserrors.NewPathAccumulatorError("Peered", err)
-		}
-	}
-
-	return nil
 }
 
 func (m *PrivateDnsZoneTypeRequest) diffAuthority(src *PrivateDnsZoneTypeRequest) optional.OptionalNil[UpdatePrivateDnsAuthorityZoneRequest] {
 	nilDiffers := src != nil && m == nil
 	value := m.GetAuthority().Diff(src.GetAuthority())
 	return optional.OptionalNil[UpdatePrivateDnsAuthorityZoneRequest]{
-		Value: value,
-		Set:   nilDiffers || value.HasChanges(),
-		Null:  nilDiffers,
-	}
-}
-
-func (m *PrivateDnsZoneTypeRequest) diffPeered(src *PrivateDnsZoneTypeRequest) optional.OptionalNil[UpdatePrivateDnsPeeredZoneRequest] {
-	nilDiffers := src != nil && m == nil
-	value := m.GetPeered().Diff(src.GetPeered())
-	return optional.OptionalNil[UpdatePrivateDnsPeeredZoneRequest]{
 		Value: value,
 		Set:   nilDiffers || value.HasChanges(),
 		Null:  nilDiffers,

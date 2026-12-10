@@ -6,12 +6,13 @@ import (
 	"context"
 
 	commonclient "go.mws.cloud/go-sdk/internal/client"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/optional"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 	"go.mws.cloud/go-sdk/service/resources/references/vpc"
 )
 
 type UpdateMysqlClusterSpecEndpointNetworkAddressSpecRequest struct {
+	// Идентификатор подсети пользователя (`vpc/SubnetId`).
 	Subnet optional.Optional[vpc.SubnetRef] `json:"subnet" yaml:"subnet"`
 }
 

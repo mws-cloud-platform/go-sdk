@@ -3,13 +3,11 @@
 package model
 
 import (
-	"context"
-
 	"github.com/go-faster/jx"
 
 	"go.mws.cloud/go-sdk/internal/conv"
 	"go.mws.cloud/go-sdk/internal/decode"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 )
 
 // Спецификация приватной DNS-зоны
@@ -62,18 +60,6 @@ func (m *PrivateDnsZoneSpecRequest) Clone() *PrivateDnsZoneSpecRequest {
 		clone.Active = &cloneActive
 	}
 	return &clone
-}
-
-func (m *PrivateDnsZoneSpecRequest) Parse(ctx context.Context) error {
-	if m == nil {
-		return nil
-	}
-
-	if err := m.Type.Parse(ctx); err != nil {
-		return reserrors.NewPathAccumulatorError("Type", err)
-	}
-
-	return nil
 }
 
 // JSON methods

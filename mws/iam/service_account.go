@@ -105,6 +105,23 @@ func ServiceAccountAuthorizedKeyFromFile(path string) (ServiceAccountAuthorizedK
 	return serviceAccountAuthorizedKeyFromFile(path, osFS{}, os.UserHomeDir)
 }
 
+// ServiceAccountAuthorizedKeyFromFS reads a key using the provided filesystem.
+// A nil filesystem uses the OS filesystem.
+// Paths starting with ~/ or ~\ use getHome, which defaults to os.UserHomeDir.
+func ServiceAccountAuthorizedKeyFromFS(
+	path string,
+	fsys fs.FS,
+	getHome func() (string, error),
+) (ServiceAccountAuthorizedKey, error) {
+	if fsys == nil {
+		fsys = osFS{}
+	}
+	if getHome == nil {
+		getHome = os.UserHomeDir
+	}
+	return serviceAccountAuthorizedKeyFromFile(path, fsys, getHome)
+}
+
 // Reference returns a reference to the service account authorized key.
 func (k ServiceAccountAuthorizedKey) Reference() string {
 	return fmt.Sprintf("projects/%s/serviceAccounts/%s/authorizedKeys/%s",

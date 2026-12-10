@@ -10,7 +10,7 @@ import (
 
 	"go.mws.cloud/go-sdk/internal/conv"
 	"go.mws.cloud/go-sdk/internal/decode"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 	commonmodel "go.mws.cloud/go-sdk/service/common/model"
 	"go.mws.cloud/go-sdk/service/resources/references/rm"
 )
@@ -24,14 +24,17 @@ type MysqlClusterSpecRequest struct {
 	Version string `json:"version" yaml:"version"`
 	// Состояние кластера — включен или выключен.
 	Active bool `json:"active" yaml:"active"`
-	// Описание эндпойнтов в сетях пользователя (VPC) для подключения к инстансам кластера.
-	Endpoints        []MysqlClusterSpecEndpointRequest       `json:"endpoints" yaml:"endpoints"`
+	// Описание эндпойнтов в сетях пользователя (VPC) для подключения к экземплярам кластера.
+	Endpoints []MysqlClusterSpecEndpointRequest `json:"endpoints" yaml:"endpoints"`
+	// Шаблон ресурсной конфигурации узла кластера.
 	InstanceTemplate MysqlClusterSpecInstanceTemplateRequest `json:"instanceTemplate" yaml:"instanceTemplate"`
-	Instances        []MysqlClusterSpecInstanceRequest       `json:"instances" yaml:"instances"`
-	// Спецификация автоматического резервного копирования.
-	Backup            *MysqlClusterSpecBackupRequest        `json:"backup,omitempty" yaml:"backup,omitempty"`
+	// Конфигурация количества узлов кластера.
+	Instances []MysqlClusterSpecInstanceRequest `json:"instances" yaml:"instances"`
+	// Спецификация автоматической резервной копии.
+	Backup *MysqlClusterSpecBackupRequest `json:"backup,omitempty" yaml:"backup,omitempty"`
+	// Окно технического обслуживания.
 	MaintenanceWindow *commonmodel.MaintenanceWindowRequest `json:"maintenanceWindow,omitempty" yaml:"maintenanceWindow,omitempty"`
-	// Параметры MySQL. Если не указаны, будут использованы дефолтные параметры.
+	// Параметры MySQL. Если не указаны, будут использованы параметры по умолчанию.
 	MysqlParameters map[string]string `json:"mysqlParameters,omitempty" yaml:"mysqlParameters,omitempty"`
 }
 

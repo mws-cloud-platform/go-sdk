@@ -3,10 +3,7 @@
 package model
 
 import (
-	"context"
-
 	commonclient "go.mws.cloud/go-sdk/internal/client"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/optional"
 )
 
@@ -56,20 +53,6 @@ func (m *PrivateDnsZoneSpecRequest) WithChanges(u UpdatePrivateDnsZoneSpecReques
 func (m UpdatePrivateDnsZoneSpecRequest) HasChanges() bool {
 	return m.Type.Set ||
 		m.Active.Set
-}
-
-func (m *UpdatePrivateDnsZoneSpecRequest) Parse(ctx context.Context) error {
-	if m == nil {
-		return nil
-	}
-
-	if m.Type.IsSet() {
-		if err := m.Type.Value.Parse(ctx); err != nil {
-			return reserrors.NewPathAccumulatorError("Type", err)
-		}
-	}
-
-	return nil
 }
 
 func (m *PrivateDnsZoneSpecRequest) diffType(src *PrivateDnsZoneSpecRequest) optional.Optional[UpdatePrivateDnsZoneTypeRequest] {

@@ -12,6 +12,7 @@ import (
 	"go.mws.cloud/go-sdk/internal/decode"
 )
 
+// Инициатор создания резервной копии: `AUTOMATIC` — автоматически (по расписанию), `USER` — вручную пользователем.
 type BackupTrigger string
 
 const (

@@ -8,16 +8,16 @@ import (
 	"github.com/go-faster/jx"
 
 	"go.mws.cloud/go-sdk/internal/conv"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 	"go.mws.cloud/go-sdk/service/resources/references/vpc"
 )
 
-// Описание адресов, в которые будет трансляция из service-vpc.
+// Описание адресов, в которые будет трансляция из VPC.
 // Real OAPI model name: MysqlClusterSpecEndpointNetworkAddress
 type MysqlClusterSpecEndpointNetworkAddressRequest struct {
-	// Идентификатор адреса, в который будет трансляция из service-vpc.
+	// Идентификатор адреса, в который будет трансляция из VPC.
 	Ref *vpc.AddressRef `json:"ref,omitempty" yaml:"ref,omitempty"`
-	// Описание subnet пользователя, в который будет трансляция из service-vpc.
+	// Описание subnet пользователя, в который будет трансляция из VPC.
 	Spec *MysqlClusterSpecEndpointNetworkAddressSpecRequest `json:"spec,omitempty" yaml:"spec,omitempty"`
 	// Описание адреса для внешнего подключения к кластеру.
 	ExternalAccess *MysqlClusterSpecEndpointNetworkAddressExternalAccessSpecRequest `json:"externalAccess,omitempty" yaml:"externalAccess,omitempty"`

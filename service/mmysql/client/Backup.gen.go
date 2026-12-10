@@ -20,7 +20,7 @@ type Backup interface {
 	//
 	// Путь: DELETE /mmysql/v1/projects/{project}/clusters/{cluster}/backups/{backup}
 	DeleteBackup(context.Context, DeleteBackupRequest) (*DeleteBackupResponse, error)
-	// GetBackup returns info about the specified backup.
+	// GetBackup возвращает информацию о запрашиваемой резервной копии.
 	//
 	// Путь: GET /mmysql/v1/projects/{project}/clusters/{cluster}/backups/{backup}
 	GetBackup(context.Context, GetBackupRequest) (*GetBackupResponse, error)

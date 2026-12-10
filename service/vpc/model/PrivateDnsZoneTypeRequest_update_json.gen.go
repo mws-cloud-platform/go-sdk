@@ -8,7 +8,7 @@ import (
 	"github.com/go-faster/jx"
 
 	"go.mws.cloud/go-sdk/internal/conv"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 )
 
 func (m UpdatePrivateDnsZoneTypeRequest) MarshalJSON() ([]byte, error) {
@@ -44,17 +44,6 @@ func (m *UpdatePrivateDnsZoneTypeRequest) encodeFields(e *jx.Encoder) error {
 		}
 	}
 
-	if m.Peered.IsSet() {
-		e.FieldStart("peered")
-		if m.Peered.IsNull() {
-			e.Null()
-		} else {
-			if err := m.Peered.Value.Encode(e); err != nil {
-				return err
-			}
-		}
-	}
-
 	if m.PublicResolver.IsSet() {
 		e.FieldStart("publicResolver")
 		e.Raw(m.PublicResolver.Value)
@@ -85,19 +74,6 @@ func (m *UpdatePrivateDnsZoneTypeRequest) Decode(d *jx.Decoder) error {
 			}
 
 			m.Authority.SetTo(v)
-			return nil
-		case "peered":
-			if d.Next() == jx.Null {
-				m.Peered.SetToNull()
-				return d.Null()
-			}
-
-			var v UpdatePrivateDnsPeeredZoneRequest
-			if err := v.Decode(d); err != nil {
-				return err
-			}
-
-			m.Peered.SetTo(v)
 			return nil
 		case "publicResolver":
 			v, err := d.Raw()

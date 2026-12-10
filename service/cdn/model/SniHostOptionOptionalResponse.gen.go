@@ -7,8 +7,8 @@ import (
 
 	"go.mws.cloud/go-sdk/internal/conv"
 	"go.mws.cloud/go-sdk/internal/decode"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/optional"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 )
 
 // Задает имя SNI-хоста для индикации хоста-источника, к которому обращается сервер CDN. Применимо только для защищенного HTTPS-соединения

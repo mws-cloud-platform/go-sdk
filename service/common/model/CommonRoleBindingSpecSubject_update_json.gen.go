@@ -6,7 +6,7 @@ import (
 	"github.com/go-faster/jx"
 
 	"go.mws.cloud/go-sdk/internal/conv"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 	"go.mws.cloud/go-sdk/service/resources/references/iam"
 )
 
@@ -59,6 +59,17 @@ func (m *UpdateCommonRoleBindingSpecSubject) encodeFields(e *jx.Encoder) error {
 			e.Null()
 		} else {
 			if err := m.UserFederation.Value.Encode(e); err != nil {
+				return err
+			}
+		}
+	}
+
+	if m.WorkloadFederation.IsSet() {
+		e.FieldStart("workloadFederation")
+		if m.WorkloadFederation.IsNull() {
+			e.Null()
+		} else {
+			if err := m.WorkloadFederation.Value.Encode(e); err != nil {
 				return err
 			}
 		}
@@ -127,6 +138,19 @@ func (m *UpdateCommonRoleBindingSpecSubject) Decode(d *jx.Decoder) error {
 			}
 
 			m.UserFederation.SetTo(v)
+			return nil
+		case "workloadFederation":
+			if d.Next() == jx.Null {
+				m.WorkloadFederation.SetToNull()
+				return d.Null()
+			}
+
+			var v UpdateCommonRoleBindingWorkloadFederation
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.WorkloadFederation.SetTo(v)
 			return nil
 		case "userGroup":
 			var v iam.UserGroupRef

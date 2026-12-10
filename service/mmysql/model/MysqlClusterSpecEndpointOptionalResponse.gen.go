@@ -10,8 +10,8 @@ import (
 
 	"go.mws.cloud/go-sdk/internal/conv"
 	"go.mws.cloud/go-sdk/internal/decode"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/optional"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 	"go.mws.cloud/go-sdk/service/resources/references/vpc"
 )
 
@@ -21,8 +21,10 @@ type MysqlClusterSpecEndpointOptionalResponse struct {
 	// Имя эндпоинта.
 	Name string `json:"name" yaml:"name"`
 	// Идентификатор пользовательской сети (VPC).
-	Network           vpc.NetworkRef                                                              `json:"network" yaml:"network"`
-	PrimaryAddresses  []MysqlClusterSpecEndpointNetworkAddressOptionalResponse                    `json:"primaryAddresses" yaml:"primaryAddresses"`
+	Network vpc.NetworkRef `json:"network" yaml:"network"`
+	// Адреса для подключения к кластеру в режиме чтения и записи.
+	PrimaryAddresses []MysqlClusterSpecEndpointNetworkAddressOptionalResponse `json:"primaryAddresses" yaml:"primaryAddresses"`
+	// Адреса для подключения к кластеру в режиме только для чтения.
 	ReadOnlyAddresses optional.Optional[[]MysqlClusterSpecEndpointNetworkAddressOptionalResponse] `json:"readOnlyAddresses,omitempty" yaml:"readOnlyAddresses,omitempty"`
 }
 

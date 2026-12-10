@@ -10,9 +10,9 @@ import (
 
 	"go.mws.cloud/go-sdk/internal/conv"
 	mwsinternalerrors "go.mws.cloud/go-sdk/internal/errors"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/apimodels/sensitive"
 	"go.mws.cloud/go-sdk/pkg/optional"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 	commonmodel "go.mws.cloud/go-sdk/service/common/model"
 	"go.mws.cloud/go-sdk/service/compute/model"
 )
@@ -431,6 +431,7 @@ type GetImageResponse struct {
 	Response400 *commonmodel.ApiError
 	Response403 *commonmodel.ApiError
 	Response404 *commonmodel.ApiError
+	Response412 *commonmodel.ApiError
 	Response500 *commonmodel.ApiError
 
 	errorWrapper func(err error) error
@@ -454,6 +455,9 @@ func (m *GetImageResponse) GetErr() (err error) {
 	}
 	if m.Response404 != nil {
 		return mwsinternalerrors.WrapAPIGenError(m.Code, m.Response404)
+	}
+	if m.Response412 != nil {
+		return mwsinternalerrors.WrapAPIGenError(m.Code, m.Response412)
 	}
 	if m.Response500 != nil {
 		return mwsinternalerrors.WrapAPIGenError(m.Code, m.Response500)
@@ -543,6 +547,7 @@ type UpsertImageResponse struct {
 	Response400 *commonmodel.ApiError
 	Response403 *commonmodel.ApiError
 	Response409 *commonmodel.ApiError
+	Response412 *commonmodel.ApiError
 	Response500 *commonmodel.ApiError
 	Response503 *commonmodel.ApiError
 
@@ -567,6 +572,9 @@ func (m *UpsertImageResponse) GetErr() (err error) {
 	}
 	if m.Response409 != nil {
 		return mwsinternalerrors.WrapAPIGenError(m.Code, m.Response409)
+	}
+	if m.Response412 != nil {
+		return mwsinternalerrors.WrapAPIGenError(m.Code, m.Response412)
 	}
 	if m.Response500 != nil {
 		return mwsinternalerrors.WrapAPIGenError(m.Code, m.Response500)

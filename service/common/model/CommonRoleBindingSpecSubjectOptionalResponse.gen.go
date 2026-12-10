@@ -8,8 +8,8 @@ import (
 	"github.com/go-faster/jx"
 
 	"go.mws.cloud/go-sdk/internal/conv"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/optional"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 	"go.mws.cloud/go-sdk/service/resources/references/iam"
 )
 
@@ -24,6 +24,8 @@ type CommonRoleBindingSpecSubjectOptionalResponse struct {
 	ServiceAgent optional.Optional[iam.ServiceAgentRef] `json:"serviceAgent,omitempty" yaml:"serviceAgent,omitempty"`
 	// Субъект федерации пользователей.
 	UserFederation optional.OptionalNil[CommonRoleBindingFederationOptionalResponse] `json:"userFederation,omitempty" yaml:"userFederation,omitempty"`
+	// Субъект федерации удостоверений рабочей нагрузки (workload).
+	WorkloadFederation optional.OptionalNil[CommonRoleBindingWorkloadFederationOptionalResponse] `json:"workloadFederation,omitempty" yaml:"workloadFederation,omitempty"`
 	// Идентификатор группы пользователей.
 	UserGroup optional.Optional[iam.UserGroupRef] `json:"userGroup,omitempty" yaml:"userGroup,omitempty"`
 	// Идентификатор пользователя backoffice.
@@ -86,6 +88,20 @@ func (m *CommonRoleBindingSpecSubjectOptionalResponse) GetUserFederationOr(val C
 	return val
 }
 
+func (m *CommonRoleBindingSpecSubjectOptionalResponse) GetWorkloadFederation() *CommonRoleBindingWorkloadFederationOptionalResponse {
+	if m != nil && m.WorkloadFederation.IsSet() && !m.WorkloadFederation.IsNull() {
+		return &m.WorkloadFederation.Value
+	}
+	return nil
+}
+
+func (m *CommonRoleBindingSpecSubjectOptionalResponse) GetWorkloadFederationOr(val CommonRoleBindingWorkloadFederationOptionalResponse) CommonRoleBindingWorkloadFederationOptionalResponse {
+	if m != nil && m.WorkloadFederation.IsSet() && !m.WorkloadFederation.IsNull() {
+		return m.WorkloadFederation.Value
+	}
+	return val
+}
+
 func (m *CommonRoleBindingSpecSubjectOptionalResponse) GetUserGroup() *iam.UserGroupRef {
 	if m != nil && m.UserGroup.IsSet() {
 		return &m.UserGroup.Value
@@ -132,6 +148,9 @@ func (m *CommonRoleBindingSpecSubjectOptionalResponse) Clone() *CommonRoleBindin
 	if clone.UserFederation.IsSet() {
 		clone.UserFederation.Value = *m.UserFederation.Value.Clone()
 	}
+	if clone.WorkloadFederation.IsSet() {
+		clone.WorkloadFederation.Value = *m.WorkloadFederation.Value.Clone()
+	}
 	if clone.UserGroup.IsSet() {
 		clone.UserGroup.Value = *m.UserGroup.Value.Clone()
 	}
@@ -167,6 +186,12 @@ func (m *CommonRoleBindingSpecSubjectOptionalResponse) Parse(ctx context.Context
 	if m.UserFederation.IsSet() && !m.UserFederation.IsNull() {
 		if err := m.UserFederation.Value.Parse(ctx); err != nil {
 			return reserrors.NewPathAccumulatorError("UserFederation", err)
+		}
+	}
+
+	if m.WorkloadFederation.IsSet() && !m.WorkloadFederation.IsNull() {
+		if err := m.WorkloadFederation.Value.Parse(ctx); err != nil {
+			return reserrors.NewPathAccumulatorError("WorkloadFederation", err)
 		}
 	}
 
@@ -241,6 +266,17 @@ func (m *CommonRoleBindingSpecSubjectOptionalResponse) encodeFields(e *jx.Encode
 		}
 	}
 
+	if m.WorkloadFederation.IsSet() {
+		e.FieldStart("workloadFederation")
+		if m.WorkloadFederation.IsNull() {
+			e.Null()
+		} else {
+			if err := m.WorkloadFederation.Value.Encode(e); err != nil {
+				return err
+			}
+		}
+	}
+
 	if m.UserGroup.IsSet() {
 		e.FieldStart("userGroup")
 		if err := m.UserGroup.Value.Encode(e); err != nil {
@@ -304,6 +340,19 @@ func (m *CommonRoleBindingSpecSubjectOptionalResponse) Decode(d *jx.Decoder) err
 			}
 
 			m.UserFederation.SetTo(v)
+			return nil
+		case "workloadFederation":
+			if d.Next() == jx.Null {
+				m.WorkloadFederation.SetToNull()
+				return d.Null()
+			}
+
+			var v CommonRoleBindingWorkloadFederationOptionalResponse
+			if err := v.Decode(d); err != nil {
+				return err
+			}
+
+			m.WorkloadFederation.SetTo(v)
 			return nil
 		case "userGroup":
 			var v iam.UserGroupRef

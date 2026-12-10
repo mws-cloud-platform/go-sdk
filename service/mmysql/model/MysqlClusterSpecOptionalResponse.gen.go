@@ -10,8 +10,8 @@ import (
 
 	"go.mws.cloud/go-sdk/internal/conv"
 	"go.mws.cloud/go-sdk/internal/decode"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/optional"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 	commonmodel "go.mws.cloud/go-sdk/service/common/model"
 	"go.mws.cloud/go-sdk/service/resources/references/rm"
 )
@@ -25,14 +25,17 @@ type MysqlClusterSpecOptionalResponse struct {
 	Version string `json:"version" yaml:"version"`
 	// Состояние кластера — включен или выключен.
 	Active bool `json:"active" yaml:"active"`
-	// Описание эндпойнтов в сетях пользователя (VPC) для подключения к инстансам кластера.
-	Endpoints        []MysqlClusterSpecEndpointOptionalResponse       `json:"endpoints" yaml:"endpoints"`
+	// Описание эндпойнтов в сетях пользователя (VPC) для подключения к экземплярам кластера.
+	Endpoints []MysqlClusterSpecEndpointOptionalResponse `json:"endpoints" yaml:"endpoints"`
+	// Шаблон ресурсной конфигурации узла кластера.
 	InstanceTemplate MysqlClusterSpecInstanceTemplateOptionalResponse `json:"instanceTemplate" yaml:"instanceTemplate"`
-	Instances        []MysqlClusterSpecInstanceOptionalResponse       `json:"instances" yaml:"instances"`
-	// Спецификация автоматического резервного копирования.
-	Backup            optional.OptionalNil[MysqlClusterSpecBackupOptionalResponse]        `json:"backup,omitempty" yaml:"backup,omitempty"`
+	// Конфигурация количества узлов кластера.
+	Instances []MysqlClusterSpecInstanceOptionalResponse `json:"instances" yaml:"instances"`
+	// Спецификация автоматической резервной копии.
+	Backup optional.OptionalNil[MysqlClusterSpecBackupOptionalResponse] `json:"backup,omitempty" yaml:"backup,omitempty"`
+	// Окно технического обслуживания.
 	MaintenanceWindow optional.OptionalNil[commonmodel.MaintenanceWindowOptionalResponse] `json:"maintenanceWindow,omitempty" yaml:"maintenanceWindow,omitempty"`
-	// Параметры MySQL. Если не указаны, будут использованы дефолтные параметры.
+	// Параметры MySQL. Если не указаны, будут использованы параметры по умолчанию.
 	MysqlParameters optional.Optional[map[string]string] `json:"mysqlParameters,omitempty" yaml:"mysqlParameters,omitempty"`
 }
 

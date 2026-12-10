@@ -7,12 +7,13 @@ import (
 
 	"go.mws.cloud/go-sdk/internal/conv"
 	"go.mws.cloud/go-sdk/internal/decode"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/apimodels/sensitive"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 )
 
 // Real OAPI model name: MysqlClusterUserSpec
 type MysqlClusterUserSpecRequest struct {
+	// Пароль пользователя: от 8 до 128 видимых ASCII-символов (без пробела).
 	Password sensitive.Sensitive[string] `json:"password" yaml:"password"`
 }
 

@@ -9,13 +9,15 @@ import (
 	"github.com/go-faster/jx"
 
 	"go.mws.cloud/go-sdk/internal/conv"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 )
 
 // Описание ip адресов для доступа к кластеру
 // Real OAPI model name: MysqlClusterStatusNetwork
 type MysqlClusterStatusNetworkResponse struct {
-	PrimaryAddresses  []MysqlClusterStatusNetworkAddressResponse `json:"primaryAddresses,omitempty" yaml:"primaryAddresses,omitempty"`
+	// IP-адреса для основного подключения к кластеру (чтение и запись).
+	PrimaryAddresses []MysqlClusterStatusNetworkAddressResponse `json:"primaryAddresses,omitempty" yaml:"primaryAddresses,omitempty"`
+	// IP-адреса для подключения только для чтения.
 	ReadOnlyAddresses []MysqlClusterStatusNetworkAddressResponse `json:"readOnlyAddresses,omitempty" yaml:"readOnlyAddresses,omitempty"`
 }
 

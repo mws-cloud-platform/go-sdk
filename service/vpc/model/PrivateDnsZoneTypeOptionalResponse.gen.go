@@ -3,14 +3,13 @@
 package model
 
 import (
-	"context"
 	"encoding/json"
 
 	"github.com/go-faster/jx"
 
 	"go.mws.cloud/go-sdk/internal/conv"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
 	"go.mws.cloud/go-sdk/pkg/optional"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 )
 
 // Тип приватной DNS-зоны
@@ -18,8 +17,6 @@ import (
 type PrivateDnsZoneTypeOptionalResponse struct {
 	// Описание приватной DNS-зоны типа Authority
 	Authority optional.OptionalNil[PrivateDnsAuthorityZoneOptionalResponse] `json:"authority,omitempty" yaml:"authority,omitempty"`
-	// Описание приватной DNS-зоны типа Peered
-	Peered optional.OptionalNil[PrivateDnsPeeredZoneOptionalResponse] `json:"peered,omitempty" yaml:"peered,omitempty"`
 	// Пустой объект, обозначающий зону, использующую публичные резолверы
 	PublicResolver optional.Optional[json.RawMessage] `json:"publicResolver,omitempty" yaml:"publicResolver,omitempty"`
 }
@@ -34,20 +31,6 @@ func (m *PrivateDnsZoneTypeOptionalResponse) GetAuthority() *PrivateDnsAuthority
 func (m *PrivateDnsZoneTypeOptionalResponse) GetAuthorityOr(val PrivateDnsAuthorityZoneOptionalResponse) PrivateDnsAuthorityZoneOptionalResponse {
 	if m != nil && m.Authority.IsSet() && !m.Authority.IsNull() {
 		return m.Authority.Value
-	}
-	return val
-}
-
-func (m *PrivateDnsZoneTypeOptionalResponse) GetPeered() *PrivateDnsPeeredZoneOptionalResponse {
-	if m != nil && m.Peered.IsSet() && !m.Peered.IsNull() {
-		return &m.Peered.Value
-	}
-	return nil
-}
-
-func (m *PrivateDnsZoneTypeOptionalResponse) GetPeeredOr(val PrivateDnsPeeredZoneOptionalResponse) PrivateDnsPeeredZoneOptionalResponse {
-	if m != nil && m.Peered.IsSet() && !m.Peered.IsNull() {
-		return m.Peered.Value
 	}
 	return val
 }
@@ -75,27 +58,10 @@ func (m *PrivateDnsZoneTypeOptionalResponse) Clone() *PrivateDnsZoneTypeOptional
 	if clone.Authority.IsSet() {
 		clone.Authority.Value = *m.Authority.Value.Clone()
 	}
-	if clone.Peered.IsSet() {
-		clone.Peered.Value = *m.Peered.Value.Clone()
-	}
 	if m.PublicResolver.Value != nil {
 		clone.PublicResolver.Value = append([]byte{}, m.PublicResolver.Value...)
 	}
 	return &clone
-}
-
-func (m *PrivateDnsZoneTypeOptionalResponse) Parse(ctx context.Context) error {
-	if m == nil {
-		return nil
-	}
-
-	if m.Peered.IsSet() && !m.Peered.IsNull() {
-		if err := m.Peered.Value.Parse(ctx); err != nil {
-			return reserrors.NewPathAccumulatorError("Peered", err)
-		}
-	}
-
-	return nil
 }
 
 // JSON methods
@@ -133,17 +99,6 @@ func (m *PrivateDnsZoneTypeOptionalResponse) encodeFields(e *jx.Encoder) error {
 		}
 	}
 
-	if m.Peered.IsSet() {
-		e.FieldStart("peered")
-		if m.Peered.IsNull() {
-			e.Null()
-		} else {
-			if err := m.Peered.Value.Encode(e); err != nil {
-				return err
-			}
-		}
-	}
-
 	if m.PublicResolver.IsSet() {
 		e.FieldStart("publicResolver")
 		e.Raw(m.PublicResolver.Value)
@@ -174,19 +129,6 @@ func (m *PrivateDnsZoneTypeOptionalResponse) Decode(d *jx.Decoder) error {
 			}
 
 			m.Authority.SetTo(v)
-			return nil
-		case "peered":
-			if d.Next() == jx.Null {
-				m.Peered.SetToNull()
-				return d.Null()
-			}
-
-			var v PrivateDnsPeeredZoneOptionalResponse
-			if err := v.Decode(d); err != nil {
-				return err
-			}
-
-			m.Peered.SetTo(v)
 			return nil
 		case "publicResolver":
 			v, err := d.Raw()

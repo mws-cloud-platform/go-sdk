@@ -10,7 +10,7 @@ import (
 
 	"go.mws.cloud/go-sdk/internal/conv"
 	"go.mws.cloud/go-sdk/internal/decode"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 	"go.mws.cloud/go-sdk/service/resources/references/vpc"
 )
 
@@ -20,8 +20,10 @@ type MysqlClusterSpecEndpointRequest struct {
 	// Имя эндпоинта.
 	Name string `json:"name" yaml:"name"`
 	// Идентификатор пользовательской сети (VPC).
-	Network           vpc.NetworkRef                                  `json:"network" yaml:"network"`
-	PrimaryAddresses  []MysqlClusterSpecEndpointNetworkAddressRequest `json:"primaryAddresses" yaml:"primaryAddresses"`
+	Network vpc.NetworkRef `json:"network" yaml:"network"`
+	// Адреса для подключения к кластеру в режиме чтения и записи.
+	PrimaryAddresses []MysqlClusterSpecEndpointNetworkAddressRequest `json:"primaryAddresses" yaml:"primaryAddresses"`
+	// Адреса для подключения к кластеру в режиме только для чтения.
 	ReadOnlyAddresses []MysqlClusterSpecEndpointNetworkAddressRequest `json:"readOnlyAddresses,omitempty" yaml:"readOnlyAddresses,omitempty"`
 }
 

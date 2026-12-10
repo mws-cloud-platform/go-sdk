@@ -3,13 +3,12 @@
 package model
 
 import (
-	"context"
 	"encoding/json"
 
 	"github.com/go-faster/jx"
 
 	"go.mws.cloud/go-sdk/internal/conv"
-	reserrors "go.mws.cloud/go-sdk/internal/resources/errors"
+	reserrors "go.mws.cloud/go-sdk/pkg/resources/errors"
 )
 
 // Тип приватной DNS-зоны
@@ -17,8 +16,6 @@ import (
 type PrivateDnsZoneTypeResponse struct {
 	// Описание приватной DNS-зоны типа Authority
 	Authority *PrivateDnsAuthorityZoneResponse `json:"authority,omitempty" yaml:"authority,omitempty"`
-	// Описание приватной DNS-зоны типа Peered
-	Peered *PrivateDnsPeeredZoneResponse `json:"peered,omitempty" yaml:"peered,omitempty"`
 	// Пустой объект, обозначающий зону, использующую публичные резолверы
 	PublicResolver json.RawMessage `json:"publicResolver,omitempty" yaml:"publicResolver,omitempty"`
 }
@@ -37,24 +34,6 @@ func (m *PrivateDnsZoneTypeResponse) SetAuthority(val *PrivateDnsAuthorityZoneRe
 func (m *PrivateDnsZoneTypeResponse) GetAuthorityOr(val PrivateDnsAuthorityZoneResponse) PrivateDnsAuthorityZoneResponse {
 	if m != nil && m.Authority != nil {
 		return *m.Authority
-	}
-	return val
-}
-
-func (m *PrivateDnsZoneTypeResponse) GetPeered() *PrivateDnsPeeredZoneResponse {
-	if m != nil {
-		return m.Peered
-	}
-	return nil
-}
-
-func (m *PrivateDnsZoneTypeResponse) SetPeered(val *PrivateDnsPeeredZoneResponse) {
-	m.Peered = val
-}
-
-func (m *PrivateDnsZoneTypeResponse) GetPeeredOr(val PrivateDnsPeeredZoneResponse) PrivateDnsPeeredZoneResponse {
-	if m != nil && m.Peered != nil {
-		return *m.Peered
 	}
 	return val
 }
@@ -84,23 +63,10 @@ func (m *PrivateDnsZoneTypeResponse) Clone() *PrivateDnsZoneTypeResponse {
 
 	clone := *m
 	clone.Authority = m.Authority.Clone()
-	clone.Peered = m.Peered.Clone()
 	if m.PublicResolver != nil {
 		clone.PublicResolver = append([]byte{}, m.PublicResolver...)
 	}
 	return &clone
-}
-
-func (m *PrivateDnsZoneTypeResponse) Parse(ctx context.Context) error {
-	if m == nil {
-		return nil
-	}
-
-	if err := m.Peered.Parse(ctx); err != nil {
-		return reserrors.NewPathAccumulatorError("Peered", err)
-	}
-
-	return nil
 }
 
 // JSON methods
@@ -134,13 +100,6 @@ func (m *PrivateDnsZoneTypeResponse) encodeFields(e *jx.Encoder) error {
 		}
 	}
 
-	if m.Peered != nil {
-		e.FieldStart("peered")
-		if err := m.Peered.Encode(e); err != nil {
-			return err
-		}
-	}
-
 	if m.PublicResolver != nil {
 		e.FieldStart("publicResolver")
 		e.Raw(m.PublicResolver)
@@ -170,18 +129,6 @@ func (m *PrivateDnsZoneTypeResponse) Decode(d *jx.Decoder) error {
 			}
 
 			m.Authority = &v
-			return nil
-		case "peered":
-			if d.Next() == jx.Null {
-				return d.Null()
-			}
-
-			var v PrivateDnsPeeredZoneResponse
-			if err := v.Decode(d); err != nil {
-				return err
-			}
-
-			m.Peered = &v
 			return nil
 		case "publicResolver":
 			v, err := d.Raw()
